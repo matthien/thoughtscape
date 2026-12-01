@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "frame-ancestors 'self' https://matthewthien.com https://www.matthewthien.com http://localhost:4321",
+              "frame-ancestors 'self' https://matthewthien.com https://www.matthewthien.com http://localhost:4321 http://127.0.0.1:4321",
           },
         ],
       },
