@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { fetchLetterboxdEntries, fetchDirector } from "@/lib/letterboxd";
 import { fetchHardcoverEntries } from "@/lib/hardcover";
 import { rewatchKey } from "@/lib/rewatches";
+import { refreshMat } from "@/lib/refreshMat";
 
 // Loose title key for matching the same book across Goodreads and Hardcover.
 // Goodreads appends series info ("Dune (Dune, #1)") and the two sites
@@ -236,6 +237,8 @@ export async function POST() {
       syncSource("hardcover", "book", books),
     ]);
   } catch (e) {
+    // Part of the sync may have been written before the failure.
+    refreshMat();
     return NextResponse.json(
       { error: e instanceof Error ? e.message : String(e) },
       { status: 500 }
@@ -271,6 +274,7 @@ export async function POST() {
     })
   );
 
+  refreshMat();
   return NextResponse.json({
     ok: true,
     movies: movieResult,

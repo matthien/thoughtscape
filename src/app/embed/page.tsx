@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Canvas from "@/components/Canvas";
-import { getRecentEntries } from "@/lib/supabase/queries";
+import { getMat } from "@/lib/supabase/queries";
 
 // The mini mat, framed on Matt's portfolio (matthewthien.com/thoughtscape).
 // Same data and same Canvas as the homepage, so syncs, hand placement and
 // shelving show up here too; `mini` only hides the ruler and search and keeps
 // the URL still. Which sites may frame this page is set in next.config.ts.
 
-// Same reason as the homepage: read fresh entries on every request.
-export const dynamic = "force-dynamic";
+// Cached like the homepage (see there).
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   // The full site is the one search engines should list.
@@ -16,6 +16,6 @@ export const metadata: Metadata = {
 };
 
 export default async function EmbedPage() {
-  const entries = await getRecentEntries();
-  return <Canvas entries={entries} mini />;
+  const { entries, renderedAt } = await getMat();
+  return <Canvas entries={entries} mini renderedAt={renderedAt} />;
 }

@@ -283,6 +283,8 @@ export default function SearchSpotlight({
     <>
       <button
         className={`${styles.hint} ${active ? styles.hintActive : ""} ${visible && !open ? styles.hintVisible : ""}`}
+        // Lets embed mode hide it with CSS before React loads (globals.css).
+        data-search-hint
         onPointerDown={(e) => e.stopPropagation()}
         onClick={() => onOpenChange(true)}
         tabIndex={visible ? 0 : -1}

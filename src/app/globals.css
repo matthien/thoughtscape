@@ -1,6 +1,9 @@
+/* The mat's own grey from the very first frame, so nothing flashes black or
+   white between the request and the canvas (or an iframe's first paint). */
 html {
   height: 100%;
   color-scheme: dark;
+  background: #19191b;
 }
 
 html,
@@ -12,7 +15,7 @@ body {
 body {
   height: 100%;
   color: #e8e8ea;
-  background: #0a0a0c;
+  background: #19191b;
   font-family: var(--font-mono), "Courier New", monospace;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -27,4 +30,36 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/*
+ * Deal-in (Canvas.tsx): on the first load, the cards in view start here
+ * (14px low) and are dealt onto the mat from the centre outward, rising into
+ * place. Set on a card's .tilt, so the deal's translate/scale compose with
+ * its resting rotation rather than replacing it. "pending" also covers the server-rendered HTML, so the posters
+ * never pop in one by one before the deal starts.
+ */
+[data-deal="pending"] {
+  opacity: 0;
+  translate: 0 14px;
+  scale: 0.96;
+}
+
+[data-deal="dealt"] {
+  transition:
+    opacity 0.35s ease var(--deal-delay, 0ms),
+    translate 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) var(--deal-delay, 0ms),
+    scale 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) var(--deal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-deal="dealt"] {
+    transition: none;
+  }
+}
+
+/* Embed mode (?embed=1): no search. Hidden by CSS as well as not rendered,
+   so the server-rendered hint is gone from the first frame. */
+html[data-embed] [data-search-hint] {
+  display: none;
 }

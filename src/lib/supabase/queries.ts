@@ -2,6 +2,14 @@ import { supabaseBrowser } from "./client";
 import type { MediaEntry } from "@/lib/types";
 import { groupRewatches } from "@/lib/rewatches";
 
+/** The mat's entries plus when they were read, for the NEW badges (see
+ *  Canvas's renderedAt). The time is taken here rather than in the page, so
+ *  it is the moment the cached page was built. */
+export async function getMat(): Promise<{ entries: MediaEntry[]; renderedAt: number }> {
+  const entries = await getRecentEntries();
+  return { entries, renderedAt: Date.now() };
+}
+
 export async function getRecentEntries(): Promise<MediaEntry[]> {
   const { data, error } = await supabaseBrowser
     .from("media_entries")

@@ -22,12 +22,31 @@
   position: relative;
   width: calc(140px * var(--card-scale, 1));
   height: calc(210px * var(--card-scale, 1));
-  border: 0.5px solid rgba(117, 117, 117, 0.25);
   border-radius: 2px 2px 0 0;
-  background-size: cover;
-  background-position: center;
   cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease, width 220ms ease, height 220ms ease;
+}
+
+/* The poster is an <img> (next/image, for resized WebP files) filling the
+   box, where it used to be a background-image. A background sat under the
+   box's border; a child image paints over its parent's border, so the
+   hairline is drawn by this overlay instead, on top of the image. Same box,
+   same border, same look. */
+.poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 0.5px solid rgba(117, 117, 117, 0.25);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.posterImage {
+  object-fit: cover;
+  border-radius: inherit;
+  /* Same native image-drag conflict as the book cover (see .bookWrap). */
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .badge {
@@ -216,6 +235,8 @@
    deleting anything, and nothing here is destructive. */
 .hideButton {
   position: absolute;
+  /* Above the poster's border overlay (.poster::after). */
+  z-index: 1;
   /* Offsets are exactly half the box, so the control straddles the corner
      with half its height above the poster's top edge (and half its width
      past the left edge, keeping the overhang even on both axes). */

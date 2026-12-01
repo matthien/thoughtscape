@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/adminAuth";
 import { supabaseAdmin } from "@/lib/supabase/server";
+import { refreshMat } from "@/lib/refreshMat";
 
 // Persists a card's new mat position after an admin drag. Writes go
 // through the service-role client because RLS keeps the anon key
@@ -23,5 +24,6 @@ export async function POST(request: Request) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+  refreshMat();
   return NextResponse.json({ ok: true });
 }

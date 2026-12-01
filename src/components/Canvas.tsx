@@ -16,7 +16,8 @@ import {
   CARD_H,
 } from "@/lib/detailLayout";
 import { TITLE_POS, GRID_TILE_URL, centerPan } from "@/lib/mat";
-import Card from "./Card";
+import { hasEmbedParam, postToParent, withEmbedParam } from "@/lib/embed";
+import Card, { type CardDeal } from "./Card";
 import DetailsView from "./DetailsView";
 import Ruler from "./Ruler";
 import SearchSpotlight from "./SearchSpotlight";
@@ -33,6 +34,38 @@ const MAX_ZOOM = 2.5;
 type Phase = "idle" | "animating" | "details";
 type Transform = { x: number; y: number; scale: number };
 
+// Deal-in: on the first load, the cards in view are dealt onto the mat from
+// the centre outward, each once its poster has loaded.
+const DEAL_STEP_MS = 70;
+const DEAL_MAX_DELAY_MS = 900;
+// A poster slower than this (or failed) is dealt in anyway, with its
+// placeholder, so one slow image can't hold up the deal.
+const DEAL_IMAGE_TIMEOUT_MS = 1500;
+// A card's footprint for "is it in the first screenful": the boosted
+// poster plus its star row.
+const CARD_FOOTPRINT = { w: CARD_W * 1.15, h: CARD_H * 1.15 + 24 };
+// Before the viewport is known (the server render), posters within this
+// distance of the title are fetched eagerly at high priority: a 1440x900
+// screen, counting cards that straddle its edges. The rest lazy-load as
+// they near the viewport.
+const EAGER_REACH = { x: 800, y: 580 };
+// Past this zoom, cards ask for their full-size image (see cardImageSizes).
+const SHARP_ZOOM = 1.15;
+
+// Set after the canvas first mounts in this page load. A remount (in-app
+// navigation, e.g. back from admin via the router) doesn't replay the deal.
+let canvasHasMounted = false;
+function markCanvasMounted() {
+  canvasHasMounted = true;
+}
+
+const clock = () => performance.now();
+
+/** The world-space centre of a card, for ordering the deal. */
+function cardCenter(entry: MediaEntry) {
+  return { x: entry.x + CARD_FOOTPRINT.w / 2, y: entry.y + CARD_FOOTPRINT.h / 2 };
+}
+
 function prefersReducedMotion(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -43,8 +76,13 @@ function prefersReducedMotion(): boolean {
 export default function Canvas({
   entries,
   mini = false,
+  renderedAt,
 }: {
   entries: MediaEntry[];
+  /** When the server rendered the page (ms). The NEW badges are worked out
+   *  from this, not the visitor's clock, so the cached HTML and hydration
+   *  always agree. */
+  renderedAt?: number;
   /**
    * The cut-down mat shown at /embed, framed on Matt's portfolio. Hides the
    * ruler and search, and leaves the URL alone (see syncUrl). Off by default,
@@ -87,6 +125,28 @@ export default function Canvas({
   // during the detail view and returns when you leave it.
   const [searchOpen, setSearchOpen] = useState(false);
 
+  // Embed mode (?embed=1 or the /embed mini mat): no search, URL changes
+  // keep the parameter, and the parent page is told when the mat is ready.
+  // Read after mount, since the server render is shared (and cached).
+  const [embed, setEmbed] = useState(mini);
+  const embedRef = useRef(mini);
+
+  // Once zoomed in past SHARP_ZOOM, every card asks for its full-size image
+  // and keeps it (no switching back on zoom out).
+  const [sharp, setSharp] = useState(false);
+  if (!sharp && zoom > SHARP_ZOOM) setSharp(true);
+
+  // Deal-in. While `dealing`, a card with no entry in `deal` is held back
+  // ("pending"); a number deals it in after that many ms; "show" shows it
+  // with no animation (cards outside the first screenful).
+  const [dealing, setDealing] = useState(() => !canvasHasMounted);
+  const [deal, setDeal] = useState<Record<string, number | "show">>({});
+  const dealPlanRef = useRef<{ start: number; slots: Map<string, number> } | null>(null);
+  const dealReleasedRef = useRef(new Set<string>());
+  // Images that finished before the plan existed (cached, or loaded from
+  // the server HTML before hydration).
+  const dealEarlyRef = useRef(new Set<string>());
+
   const viewportRef = useRef<HTMLDivElement>(null);
   const dragOrigin = useRef({ x: 0, y: 0 });
   const panOrigin = useRef({ x: 0, y: 0 });
@@ -102,6 +162,30 @@ export default function Canvas({
     liveRef.current = { pan, zoom, phase };
   });
 
+  function signalReady() {
+    if (embedRef.current) postToParent({ type: "thoughtscape:ready" });
+  }
+
+  function releaseCard(id: string) {
+    const plan = dealPlanRef.current;
+    const slot = plan?.slots.get(id);
+    if (!plan || slot === undefined || dealReleasedRef.current.has(id)) return;
+    dealReleasedRef.current.add(id);
+    // Keep the centre-outward rhythm: a card whose poster arrives early
+    // still waits for its turn; one that arrives late goes straight away.
+    const delay = prefersReducedMotion()
+      ? 0
+      : Math.max(0, Math.round(plan.start + slot - clock()));
+    setDeal((prev) => ({ ...prev, [id]: delay }));
+    if (dealReleasedRef.current.size === 1) signalReady();
+  }
+
+  function onCardImageReady(id: string) {
+    if (!dealing) return;
+    if (!dealPlanRef.current) dealEarlyRef.current.add(id);
+    else releaseCard(id);
+  }
+
   useLayoutEffect(() => {
     const home = centerPan();
     // centerPan() reads window size, so it can only run post-mount; that
@@ -112,6 +196,62 @@ export default function Canvas({
     fromCameraRef.current = { ...home, scale: 1 };
     setPan(home);
     setViewport({ w: window.innerWidth, h: window.innerHeight });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Plans the deal-in, in the same frame the camera is first centred (still
+  // before the first paint after hydration). Only on the first load, and not
+  // when the page opens straight onto a review (/film/<slug>), whose cards
+  // are simply shown.
+  useLayoutEffect(() => {
+    markCanvasMounted();
+    const isEmbed = mini || hasEmbedParam();
+    embedRef.current = isEmbed;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEmbed(isEmbed);
+
+    const deepLink = !mini && /^\/(film|book)\/.+/.test(window.location.pathname);
+    if (!dealing || deepLink) {
+      setDealing(false);
+      signalReady();
+      return;
+    }
+
+    const home = centerPan();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const inView: MediaEntry[] = [];
+    const show: Record<string, "show"> = {};
+    for (const e of entries) {
+      const left = e.x + home.x;
+      const top = e.y + home.y;
+      const visible =
+        left < vw && left + CARD_FOOTPRINT.w > 0 && top < vh && top + CARD_FOOTPRINT.h > 0;
+      if (visible) inView.push(e);
+      else show[e.id] = "show";
+    }
+    // Centre outward: nearest the middle of the mat (the title) first.
+    const distance = (e: MediaEntry) => {
+      const c = cardCenter(e);
+      return Math.hypot(c.x - TITLE_POS.x, c.y - TITLE_POS.y);
+    };
+    inView.sort((a, b) => distance(a) - distance(b));
+    dealPlanRef.current = {
+      start: clock(),
+      slots: new Map(inView.map((e, rank) => [e.id, Math.min(rank * DEAL_STEP_MS, DEAL_MAX_DELAY_MS)])),
+    };
+    setDeal(show);
+
+    if (inView.length === 0) {
+      signalReady();
+      return;
+    }
+    dealEarlyRef.current.forEach(releaseCard);
+    const timeout = window.setTimeout(
+      () => inView.forEach((e) => releaseCard(e.id)),
+      DEAL_IMAGE_TIMEOUT_MS
+    );
+    return () => window.clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -214,9 +354,15 @@ export default function Canvas({
   // host page's tab, so the portfolio's Back button would step through cards
   // instead of leaving the page, and closing a card would send the frame to
   // "/" (the full site).
+  //
+  // ?embed=1 does update the URL, keeping the parameter so a reload (or the
+  // review's own link) stays in embed mode. It always replaces rather than
+  // pushes, for the same reason mini mode stays still: inside the iframe,
+  // pushed entries would land in the portfolio tab's history.
   function syncUrl(mode: "push" | "replace", state: unknown, url: string) {
     if (mini) return;
-    if (mode === "push") window.history.pushState(state, "", url);
+    if (embed) window.history.replaceState(state, "", withEmbedParam(url, true));
+    else if (mode === "push") window.history.pushState(state, "", url);
     else window.history.replaceState(state, "", url);
   }
 
@@ -500,6 +646,12 @@ export default function Canvas({
   const showReset =
     phase === "idle" && (distance > threshold || Math.abs(zoom - 1) > 0.15);
 
+  function cardDeal(id: string): CardDeal {
+    if (!dealing) return undefined;
+    const state = deal[id];
+    return state === undefined ? "pending" : state === "show" ? undefined : state;
+  }
+
   // Text fades/slides in only during the last 40% of the open animation
   // (and symmetrically disappears first when closing).
   const textOpacity = Math.min(Math.max((t - 0.6) / 0.4, 0), 1);
@@ -527,7 +679,14 @@ export default function Canvas({
       <div
         className={styles.world}
         style={{
-          transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.scale})`,
+          // Until the viewport is measured (the server render, and the first
+          // paint before JavaScript runs), centre the title with CSS, which
+          // is exactly where centerPan() puts it, so nothing jumps when the
+          // canvas takes over.
+          transform:
+            vw === 0
+              ? `translate(calc(50vw - ${TITLE_POS.x}px), calc(50vh - ${TITLE_POS.y}px)) scale(1)`
+              : `translate(${camera.x}px, ${camera.y}px) scale(${camera.scale})`,
         }}
       >
         <div
@@ -584,14 +743,22 @@ export default function Canvas({
               onBookHeightKnown={(height) =>
                 setBookHeights((prev) => (prev[entry.id] === height ? prev : { ...prev, [entry.id]: height }))
               }
+              deal={cardDeal(entry.id)}
+              now={renderedAt}
+              eager={
+                Math.abs(cardCenter(entry).x - TITLE_POS.x) < EAGER_REACH.x &&
+                Math.abs(cardCenter(entry).y - TITLE_POS.y) < EAGER_REACH.y
+              }
+              sharp={sharp}
+              onImageReady={() => onCardImageReady(entry.id)}
             />
           );
         })}
       </div>
 
-      {/* Not shown in mini mode, which also drops its "/" shortcut (the
-          listener lives inside SearchSpotlight). */}
-      {!mini && (
+      {/* Not shown in mini or embed mode, which also drops its "/" shortcut
+          (the listener lives inside SearchSpotlight). */}
+      {!embed && (
         <SearchSpotlight
           filter={filter}
           onChange={setFilter}
