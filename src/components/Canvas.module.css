@@ -8,6 +8,12 @@
   overflow: clip;
   background: #19191b;
   cursor: grab;
+  /* The mat pans itself from pointer events. Without this, a touch drag is
+     taken over by the browser as a scroll (pointercancel after the first
+     move), and inside the portfolio's iframe that scroll moves the whole
+     framing page instead of the mat. Scrollable boxes inside (the review
+     text) still scroll: touch-action stops at the nearest scroller. */
+  touch-action: none;
 }
 
 .viewport.dragging {

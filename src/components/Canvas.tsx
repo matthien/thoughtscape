@@ -560,20 +560,75 @@ export default function Canvas({
   const velocityRef = useRef({ vx: 0, vy: 0, t: 0 });
   const lastMoveRef = useRef<{ x: number; y: number; t: number } | null>(null);
 
+  // Two-finger pinch zoom for touch screens (the wheel handler above covers
+  // mouse wheels and trackpad pinch). Fingers on the mat, by pointer id:
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  // While pinching: the zoom and finger spread when the pinch began, and the
+  // world point under the fingers' midpoint, which is kept under it (the
+  // same anchoring as wheel zoom, so moving both fingers also pans).
+  const pinchRef = useRef<{ dist: number; zoom: number; worldX: number; worldY: number } | null>(
+    null
+  );
+  // The camera as last set by a drag or pinch. liveRef only catches up after
+  // React renders, which can be a move or two behind a fast gesture.
+  const gestureCamRef = useRef<Transform | null>(null);
+
+  function startPinch() {
+    const [a, b] = [...pointersRef.current.values()];
+    const cam = gestureCamRef.current ?? { ...liveRef.current.pan, scale: liveRef.current.zoom };
+    const midX = (a.x + b.x) / 2;
+    const midY = (a.y + b.y) / 2;
+    pinchRef.current = {
+      dist: Math.max(Math.hypot(a.x - b.x, a.y - b.y), 1),
+      zoom: cam.scale,
+      worldX: (midX - cam.x) / cam.scale,
+      worldY: (midY - cam.y) / cam.scale,
+    };
+    setDragging(false);
+  }
+
   function onPointerDown(e: React.PointerEvent) {
     if (selectedIndex !== null) return;
     // Grabbing the mat interrupts any in-flight glide (reset or zoom).
     cancelAnimRef.current?.();
     zoomTargetRef.current = null;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    (e.target as Element).setPointerCapture(e.pointerId);
+    // A second finger turns the drag into a pinch; a third is ignored.
+    if (pointersRef.current.size === 2) {
+      startPinch();
+      return;
+    }
+    if (pointersRef.current.size > 2) return;
+    gestureCamRef.current = { ...pan, scale: zoom };
     setDragging(true);
     dragOrigin.current = { x: e.clientX, y: e.clientY };
     panOrigin.current = pan;
     lastMoveRef.current = null;
     velocityRef.current = { vx: 0, vy: 0, t: 0 };
-    (e.target as Element).setPointerCapture(e.pointerId);
   }
 
   function onPointerMove(e: React.PointerEvent) {
+    if (pointersRef.current.has(e.pointerId)) {
+      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    const pinch = pinchRef.current;
+    if (pinch && pointersRef.current.size >= 2) {
+      const [a, b] = [...pointersRef.current.values()];
+      const scale = Math.min(
+        MAX_ZOOM,
+        Math.max(MIN_ZOOM, (pinch.zoom * Math.hypot(a.x - b.x, a.y - b.y)) / pinch.dist)
+      );
+      const cam = {
+        x: (a.x + b.x) / 2 - pinch.worldX * scale,
+        y: (a.y + b.y) / 2 - pinch.worldY * scale,
+        scale,
+      };
+      gestureCamRef.current = cam;
+      setPan({ x: cam.x, y: cam.y });
+      setZoom(scale);
+      return;
+    }
     if (!dragging) return;
     const now = performance.now();
     const last = lastMoveRef.current;
@@ -585,13 +640,40 @@ export default function Canvas({
       };
     }
     lastMoveRef.current = { x: e.clientX, y: e.clientY, t: now };
-    setPan({
+    const next = {
       x: panOrigin.current.x + (e.clientX - dragOrigin.current.x),
       y: panOrigin.current.y + (e.clientY - dragOrigin.current.y),
-    });
+    };
+    gestureCamRef.current = { ...next, scale: gestureCamRef.current?.scale ?? zoom };
+    setPan(next);
   }
 
-  function onPointerUp() {
+  function onPointerUp(e: React.PointerEvent) {
+    pointersRef.current.delete(e.pointerId);
+    if (pinchRef.current) {
+      // Three fingers down to two: re-anchor the pinch on the two left.
+      if (pointersRef.current.size >= 2) {
+        startPinch();
+        return;
+      }
+      pinchRef.current = null;
+      const [rest] = [...pointersRef.current.values()];
+      const cam = gestureCamRef.current;
+      if (rest && cam) {
+        // One finger still down: carry on panning from where it is, with
+        // no jump. Lifting out of a pinch never flicks into a glide.
+        dragOrigin.current = { x: rest.x, y: rest.y };
+        panOrigin.current = { x: cam.x, y: cam.y };
+        lastMoveRef.current = null;
+        velocityRef.current = { vx: 0, vy: 0, t: 0 };
+        setDragging(true);
+      } else {
+        gestureCamRef.current = null;
+      }
+      return;
+    }
+    if (pointersRef.current.size > 0) return;
+    gestureCamRef.current = null;
     const wasDragging = dragging;
     setDragging(false);
     if (!wasDragging || prefersReducedMotion()) return;
@@ -663,6 +745,9 @@ export default function Canvas({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
+      // The browser can still cancel a gesture (a system swipe, a call);
+      // end the drag so the mat isn't left stuck in dragging mode.
+      onPointerCancel={onPointerUp}
     >
       {/* Outside .world on purpose: the ruler is fixed to the viewport
           edges and reverses the camera to label world coordinates, rather
