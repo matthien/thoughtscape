@@ -142,6 +142,49 @@
   filter: blur(4px);
 }
 
+/* Stacked (phones, Figma "mobile review"): the poster and the review scroll
+   together as one page, so the review is never cut off in a box of its own.
+   The scroller covers the screen above the mat; its padding (set inline from
+   getDetailLayout) starts the text under the poster and ends it clear of the
+   back button. Its scroll offset moves the canvas camera so the poster
+   scrolls with it. Scrollbar hidden: on a phone it's an overlay anyway. */
+.scroller {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* The browser scrolls vertically; sideways moves stay pointer events so a
+     swipe on the cover can change review (see DetailsView). */
+  touch-action: pan-y;
+  /* The fade's height, so the last line of a long review scrolls fully
+     clear of it. */
+  padding-bottom: 144px;
+}
+
+.text.stacked {
+  position: relative;
+}
+
+/* The back button floats over the page's bottom edge; long text fades out
+   under it instead of running into it. Mat color, fixed to the screen. */
+.scrollFade {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 144px;
+  z-index: 20;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(25, 25, 27, 0), #19191b 45%);
+}
+
+.text.stacked .review {
+  max-height: none;
+  overflow: visible;
+}
+
 .navRow {
   position: fixed;
   display: flex;
@@ -193,6 +236,10 @@
   cursor: pointer;
   box-shadow: 0 4px 2px rgba(0, 0, 0, 0.25);
   transition: background 120ms ease;
+}
+
+.backButton.stacked {
+  bottom: 40px;
 }
 
 .backButton:hover {

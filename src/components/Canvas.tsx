@@ -11,7 +11,8 @@ import {
   rotationFor,
   slugify,
   detailPath,
-  posterHeightFor,
+  cardWorldHeight,
+  isStacked,
   CARD_W,
   CARD_H,
 } from "@/lib/detailLayout";
@@ -100,6 +101,10 @@ export default function Canvas({
   // independent of the camera's own x/y/scale tween.
   const [t, setT] = useState(0);
   const [animTransform, setAnimTransform] = useState<Transform>({ x: 0, y: 0, scale: 1 });
+  // How far the stacked (phone) review page is scrolled. The poster is a
+  // card on the mat, not part of the page, so the camera moves up by this
+  // much to keep it scrolling with the text below it. Always 0 side by side.
+  const [detailScroll, setDetailScroll] = useState(0);
   const [viewport, setViewport] = useState({ w: 0, h: 0 });
   // The "centered" pan target reset-view glides to. State (not a ref) since
   // it's read during render to decide whether to show the reset button.
@@ -115,7 +120,12 @@ export default function Canvas({
   // place (see Card's filteredOut), so the hand arrangement stays intact.
   // `matches` is one boolean per entry, in the same order as `entries`.
   const [filter, setFilter] = useState<MediaFilter>(EMPTY_FILTER);
-  const filterActive = isFilterActive(filter);
+  // No search on phones yet (below the stacked-review width): it has no
+  // phone design. A filter set before the window narrowed into that range
+  // is ignored there, so no card stays faded with no way to clear it; it
+  // comes back with the search if the window widens again.
+  const phoneWidth = isStacked(viewport.w);
+  const filterActive = !phoneWidth && isFilterActive(filter);
   const matches = useMemo(
     () => entries.map((e) => !filterActive || matchesFilter(e, filter)),
     [entries, filter, filterActive]
@@ -440,7 +450,7 @@ export default function Canvas({
     syncUrl("push", { selectedIndex: i }, detailPath(entry));
 
     const from: Transform = { x: pan.x, y: pan.y, scale: zoom };
-    const to = computeZoomTransform(entry.x, entry.y, vw, vh, posterHeightFor(entry, bookHeights[entry.id]));
+    const to = computeZoomTransform(entry.x, entry.y, vw, vh, cardWorldHeight(entry, bookHeights[entry.id]));
 
     if (prefersReducedMotion()) {
       setAnimTransform(to);
@@ -458,7 +468,10 @@ export default function Canvas({
     const entry = entries[selectedIndex];
     syncUrl("push", null, "/");
 
-    const from = computeZoomTransform(entry.x, entry.y, vw, vh, posterHeightFor(entry, bookHeights[entry.id]));
+    const from = computeZoomTransform(entry.x, entry.y, vw, vh, cardWorldHeight(entry, bookHeights[entry.id]));
+    // Zoom out from where the poster is on screen now, scrolled or not.
+    from.y -= detailScroll;
+    setDetailScroll(0);
     const to: Transform = { ...fromCameraRef.current };
 
     function settle() {
@@ -490,14 +503,16 @@ export default function Canvas({
       fromEntry.y,
       vw,
       vh,
-      posterHeightFor(fromEntry, bookHeights[fromEntry.id])
+      cardWorldHeight(fromEntry, bookHeights[fromEntry.id])
     );
+    from.y -= detailScroll;
+    setDetailScroll(0);
     const to = computeZoomTransform(
       toEntry.x,
       toEntry.y,
       vw,
       vh,
-      posterHeightFor(toEntry, bookHeights[toEntry.id])
+      cardWorldHeight(toEntry, bookHeights[toEntry.id])
     );
     setSelectedIndex(newIndex);
 
@@ -715,7 +730,8 @@ export default function Canvas({
     camera = animTransform;
   } else {
     const entry = entries[selectedIndex!];
-    camera = computeZoomTransform(entry.x, entry.y, vw, vh, posterHeightFor(entry, bookHeights[entry.id]));
+    camera = computeZoomTransform(entry.x, entry.y, vw, vh, cardWorldHeight(entry, bookHeights[entry.id]));
+    camera.y -= detailScroll;
   }
 
   // Reset-view control only appears once you've wandered at least half a
@@ -751,8 +767,10 @@ export default function Canvas({
     >
       {/* Outside .world on purpose: the ruler is fixed to the viewport
           edges and reverses the camera to label world coordinates, rather
-          than riding along with the transform. Not shown in mini mode. */}
-      {!mini && (
+          than riding along with the transform. Not shown in mini mode, nor
+          anywhere on a phone (below the stacked-review width): there it
+          takes space a small screen can't spare. */}
+      {!mini && !isStacked(vw) && (
         <Ruler
           pan={{ x: camera.x, y: camera.y }}
           scale={camera.scale}
@@ -841,9 +859,10 @@ export default function Canvas({
         })}
       </div>
 
-      {/* Not shown in mini or embed mode, which also drops its "/" shortcut
-          (the listener lives inside SearchSpotlight). */}
-      {!embed && (
+      {/* Not shown in mini or embed mode, nor on phones (see phoneWidth),
+          which also drops its "/" shortcut (the listener lives inside
+          SearchSpotlight). */}
+      {!embed && !phoneWidth && (
         <SearchSpotlight
           filter={filter}
           onChange={setFilter}
@@ -888,11 +907,12 @@ export default function Canvas({
           return (
             <DetailsView
               entry={selectedEntry}
-              posterH={posterHeightFor(selectedEntry, bookHeights[selectedEntry.id])}
+              worldH={cardWorldHeight(selectedEntry, bookHeights[selectedEntry.id])}
               opacity={textOpacity}
               viewportW={vw}
               viewportH={vh}
               onBack={closeDetails}
+              onScroll={setDetailScroll}
               onLeft={() => leftTarget !== null && navigateToIndex(leftTarget)}
               onRight={() => rightTarget !== null && navigateToIndex(rightTarget)}
               hasLeft={leftTarget !== null}

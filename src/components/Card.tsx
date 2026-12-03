@@ -148,7 +148,7 @@ function BookCover({
   // A missing or failed cover shouldn't render a browser broken-image icon —
   // fall back to a plain sized placeholder (the cream page layer showing
   // through) at the same height movie posters use, matching what
-  // posterHeightFor() already assumes for books it knows nothing about.
+  // cardWorldHeight() already assumes for books it knows nothing about.
   const [broken, setBroken] = useState(!entry.cover_url);
   useEffect(() => {
     if (broken) onHeightKnown?.(CARD_H);
