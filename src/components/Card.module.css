@@ -54,7 +54,8 @@
   left: calc(140px * var(--card-scale, 1) - 23px);
   top: -14px;
   background: #fff;
-  color: #000;
+  /* The mat colour rather than pure black, so the site has no #000. */
+  color: #19191b;
   font-size: 12px;
   letter-spacing: -0.24px;
   padding: 6px 12px;
@@ -206,7 +207,8 @@
   width: 168px;
   padding: 4px;
   /* Figma specs rgba(155,155,155,0.25), but over real poster art that
-     drowns; a near-opaque dark panel keeps the text readable anywhere. */
+     drowns; a near-opaque panel keeps the text readable anywhere. Same grey
+     as the buttons, at 95%. */
   background: rgba(43, 43, 46, 0.95);
   display: flex;
   flex-direction: column;
@@ -256,8 +258,8 @@
   padding: 0;
   border: none;
   border-radius: 4px;
-  background: #2d2d2d;
-  color: rgba(255, 255, 255, 0.8);
+  background: #2b2b2e;
+  color: #ffffff;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
@@ -270,5 +272,5 @@
 }
 
 .hideButton:hover {
-  background: #4d4d4d;
+  background: #4a4a4c;
 }

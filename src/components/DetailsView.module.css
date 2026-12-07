@@ -194,7 +194,7 @@
 }
 
 .iconButton {
-  background: #2d2d2d;
+  background: #2b2b2e;
   border: none;
   border-radius: 4px;
   padding: 8px 14px;
@@ -206,7 +206,7 @@
 }
 
 .iconButton:hover {
-  background: #4d4d4d;
+  background: #4a4a4c;
 }
 
 .iconButton:disabled {
@@ -215,7 +215,7 @@
 }
 
 .iconButton:disabled:hover {
-  background: #2d2d2d;
+  background: #2b2b2e;
 }
 
 .backButton {
@@ -224,7 +224,7 @@
   bottom: 96px;
   transform: translateX(-50%);
   z-index: 21;
-  background: #2d2d2d;
+  background: #2b2b2e;
   color: #ffffff;
   border: none;
   border-radius: 4px;
@@ -241,5 +241,5 @@
 }
 
 .backButton:hover {
-  background: #4d4d4d;
+  background: #4a4a4c;
 }

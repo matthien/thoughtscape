@@ -9,7 +9,7 @@
   font-weight: 400;
   font-size: 9px;
   line-height: 1;
-  color: #737378;
+  color: #737378; /* tertiary text grey */
   /* Cards can pan right under the edges, and a mid-grey number on bright
      poster art washes out. A mat-coloured halo is invisible against the mat
      itself but keeps the numbers legible where art slides beneath them. */

@@ -4,7 +4,7 @@ import styles from "./Ruler.module.css";
 
 /**
  * Ruler marks along the top and left edges of the viewport, matching the
- * Figma frame: plain small numbers (Inter 9px, #737378) rather than literal
+ * Figma frame: plain small numbers (Inter 9px, #737378, the tertiary text grey) rather than literal
  * tick lines.
  *
  * The ruler is a SCREEN-fixed overlay, not part of the world transform —

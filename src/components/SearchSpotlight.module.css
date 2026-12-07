@@ -28,10 +28,11 @@
   border: none;
   font: inherit;
   /* Bigger and brighter than the spec's 11px #5c5c62 at 62%: Matt found
-     that too small and too dark to read. */
+     that too small and too dark to read. Secondary text grey at rest, white
+     on hover (2026-12-07; was #8a8a90, stepping to #a5a5a5). */
   font-size: 13px;
   letter-spacing: 0.04em;
-  color: #8a8a90;
+  color: #a5a5a5;
   cursor: pointer;
   /* Hidden while a detail view is open or the panel itself is up. */
   opacity: 0;
@@ -44,16 +45,16 @@
   pointer-events: auto;
 }
 
-/* Filtering (and hover) steps up to the site's secondary text gray, so an
-   active filter reads as "on" against the resting hint. */
-.hint.hintVisible:hover,
-.hint.hintVisible.hintActive {
-  color: #a5a5a5;
+/* Hover steps up to white. While a filter is on, the hint itself reads
+   the active filters, so that's what marks it as "on". */
+.hint.hintVisible:hover {
+  color: #ffffff;
 }
 
 .hintKey {
   padding: 1px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  /* currentColor: the box follows the text, #a5a5a5 at rest, white on hover. */
+  border: 1px solid currentColor;
   border-radius: 3px;
   font: inherit;
   font-size: 12px;

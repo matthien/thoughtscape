@@ -68,7 +68,7 @@
   bottom: 96px;
   transform: translateX(-50%);
   z-index: 10;
-  background: #2d2d2d;
+  background: #2b2b2e;
   color: #ffffff;
   border: none;
   border-radius: 4px;
@@ -88,5 +88,5 @@
 }
 
 .resetButton:hover {
-  background: #4d4d4d;
+  background: #4a4a4c;
 }

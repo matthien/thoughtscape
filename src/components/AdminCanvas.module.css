@@ -57,7 +57,7 @@
    blur) wasn't legible enough, so it gets a real background again. To keep
    it from reading as a button -- the reason the old #2d2d2d pill was removed
    -- the plate is darker than the mat rather than lighter than it (every
-   button here is #2d2d2d, a step *up* from the mat), has no border or
+   button here is #2b2b2e, a step *up* from the mat), has no border or
    drop shadow, and has no hover state. Red
    rather than the star-fill chartreuse (Matt's call): it's a warning-ish
    "you're in the editable version" signal, and keeping it off the star
@@ -90,7 +90,7 @@
   top: 24px;
   right: 32px;
   z-index: 10;
-  background: #2d2d2d;
+  background: #2b2b2e;
   color: #ffffff;
   border: none;
   border-radius: 4px;
@@ -103,7 +103,7 @@
 }
 
 .syncButton:hover {
-  background: #4d4d4d;
+  background: #4a4a4c;
 }
 
 .syncButton:disabled {
@@ -119,7 +119,7 @@
   bottom: 144px;
   transform: translateX(-50%);
   z-index: 10;
-  background: #2d2d2d;
+  background: #2b2b2e;
   color: #ffffff;
   border: none;
   border-radius: 4px;
@@ -139,7 +139,7 @@
 }
 
 .resetButton:hover {
-  background: #4d4d4d;
+  background: #4a4a4c;
 }
 
 /* Same position and look as the live canvas's reset-view / back-to-canvas
@@ -150,7 +150,7 @@
   bottom: 96px;
   transform: translateX(-50%);
   z-index: 10;
-  background: #2d2d2d;
+  background: #2b2b2e;
   color: #ffffff;
   border-radius: 4px;
   padding: 8px 14px;
@@ -161,7 +161,7 @@
 }
 
 .exitButton:hover {
-  background: #4d4d4d;
+  background: #4a4a4c;
 }
 
 

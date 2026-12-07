@@ -6,8 +6,12 @@ export const TITLE_POS = { x: 775, y: 480 };
 // others at fractional zoom/scaling). A baked vector tile scales the
 // same way a normal image does, so it stays visible everywhere.
 export const GRID_TILE_URL = (() => {
-  const major = "rgba(150,152,158,0.12)";
-  const minor = "rgba(150,152,158,0.07)";
+  // Opaque, so translucent lines don't double up (and brighten) where they
+  // cross. Minor is what rgba(150,152,158,0.07) produced on the #19191b mat;
+  // major is the button grey (#2B2B2E), a hair brighter than the 0.12 mix it
+  // replaced. If the mat colour changes, revisit both.
+  const major = "#2b2b2e";
+  const minor = "#222224";
   const minorOffsets = [40, 80, 120, 160];
   const minorLines = minorOffsets
     .map(
