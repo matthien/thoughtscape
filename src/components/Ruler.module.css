@@ -9,13 +9,13 @@
   font-weight: 400;
   font-size: 9px;
   line-height: 1;
-  color: #737378; /* tertiary text grey */
+  color: var(--text-tertiary); /* tertiary text grey */
   /* Cards can pan right under the edges, and a mid-grey number on bright
      poster art washes out. A mat-coloured halo is invisible against the mat
      itself but keeps the numbers legible where art slides beneath them. */
   text-shadow:
-    0 0 3px #19191b,
-    0 0 6px #19191b;
+    0 0 3px var(--mat),
+    0 0 6px var(--mat);
   /* Match the grid's own fade when the detail view opens. */
   transition: opacity 300ms ease;
 }

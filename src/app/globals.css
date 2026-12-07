@@ -1,9 +1,63 @@
+/*
+ * Colour tokens. Mirrors the Figma variables exactly (file "Untitled",
+ * collections "primitive" and "semantic"), same names, same aliasing:
+ * semantic tokens point at primitives, never at raw values.
+ *
+ * Use a semantic token in components. Reach for a primitive only when no
+ * semantic token fits yet, and add the missing one in Figma first.
+ *
+ * Not covered yet: the search panel, the shelf, the admin status line and
+ * the login page still use their own older values (deferred design pass).
+ * The grid lines are drawn into an SVG image in src/lib/mat.ts, which CSS
+ * variables can't reach, so they repeat the hex values there.
+ */
+:root {
+  /* primitive / gray */
+  --gray-100: #ffffff;
+  --gray-200: #a5a5a5;
+  --gray-300: #737378;
+  --gray-400: #4a4a4c;
+  --gray-500: #2b2b2e;
+  --gray-600: #222224;
+  --gray-700: #19191b;
+
+  /* primitive / accent */
+  --chartreuse: #e0ea5e;
+
+  /* semantic / text */
+  --text-primary: var(--gray-100);
+  --text-secondary: var(--gray-200);
+  --text-tertiary: var(--gray-300);
+
+  /* semantic / mat & grid */
+  --mat: var(--gray-700);
+  --grid-minor: var(--gray-600);
+  --grid-major: var(--gray-500);
+
+  /* semantic / popover (the card hover box; used at 95% opacity) */
+  --popover-background: var(--gray-500);
+
+  /* semantic / button */
+  --button-background: var(--gray-500);
+  --button-background-hovered: var(--gray-400);
+
+  /* semantic / stars */
+  --star-filled: var(--chartreuse);
+  --star-unfilled: var(--gray-400);
+
+  /* semantic / badge (the NEW tag) */
+  --badge-background: var(--gray-100);
+
+  /* semantic / focus-ring */
+  --focus-ring: var(--chartreuse);
+}
+
 /* The mat's own grey from the very first frame, so nothing flashes black or
    white between the request and the canvas (or an iframe's first paint). */
 html {
   height: 100%;
   color-scheme: dark;
-  background: #19191b;
+  background: var(--mat);
 }
 
 html,
@@ -15,7 +69,7 @@ body {
 body {
   height: 100%;
   color: #e8e8ea;
-  background: #19191b;
+  background: var(--mat);
   font-family: var(--font-mono), "Courier New", monospace;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -36,7 +90,7 @@ a {
    chartreuse, instead of the browser's default (usually blue) outline. */
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #e0ea5e;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

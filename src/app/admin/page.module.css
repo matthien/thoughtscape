@@ -4,7 +4,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #19191b;
+  background: var(--mat);
 }
 
 .form {
@@ -37,8 +37,8 @@
 }
 
 .button {
-  background: #2b2b2e;
-  color: #ffffff;
+  background: var(--button-background);
+  color: var(--text-primary);
   border: none;
   border-radius: 4px;
   padding: 8px 14px;
@@ -49,7 +49,7 @@
 }
 
 .button:hover {
-  background: #4a4a4c;
+  background: var(--button-background-hovered);
 }
 
 .error {

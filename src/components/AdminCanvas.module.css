@@ -5,7 +5,7 @@
   /* clip, not hidden: hidden still allows programmatic/focus-triggered
      scrolling, which would silently shift the whole world off-target. */
   overflow: clip;
-  background: #19191b;
+  background: var(--mat);
   cursor: grab;
 }
 
@@ -45,12 +45,12 @@
 
 .titleMain {
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .titleSub {
   font-weight: 400;
-  color: #a5a5a5;
+  color: var(--text-secondary);
 }
 
 /* Status line on a dark plate. The bare-text version (shadow + feathered
@@ -90,8 +90,8 @@
   top: 24px;
   right: 32px;
   z-index: 10;
-  background: #2b2b2e;
-  color: #ffffff;
+  background: var(--button-background);
+  color: var(--text-primary);
   border: none;
   border-radius: 4px;
   padding: 8px 14px;
@@ -103,7 +103,7 @@
 }
 
 .syncButton:hover {
-  background: #4a4a4c;
+  background: var(--button-background-hovered);
 }
 
 .syncButton:disabled {
@@ -119,8 +119,8 @@
   bottom: 144px;
   transform: translateX(-50%);
   z-index: 10;
-  background: #2b2b2e;
-  color: #ffffff;
+  background: var(--button-background);
+  color: var(--text-primary);
   border: none;
   border-radius: 4px;
   padding: 8px 14px;
@@ -139,7 +139,7 @@
 }
 
 .resetButton:hover {
-  background: #4a4a4c;
+  background: var(--button-background-hovered);
 }
 
 /* Same position and look as the live canvas's reset-view / back-to-canvas
@@ -150,8 +150,8 @@
   bottom: 96px;
   transform: translateX(-50%);
   z-index: 10;
-  background: #2b2b2e;
-  color: #ffffff;
+  background: var(--button-background);
+  color: var(--text-primary);
   border-radius: 4px;
   padding: 8px 14px;
   font-size: 12px;
@@ -161,7 +161,7 @@
 }
 
 .exitButton:hover {
-  background: #4a4a4c;
+  background: var(--button-background-hovered);
 }
 
 

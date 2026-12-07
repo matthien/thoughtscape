@@ -53,9 +53,10 @@
   position: absolute;
   left: calc(140px * var(--card-scale, 1) - 23px);
   top: -14px;
-  background: #fff;
-  /* The mat colour rather than pure black, so the site has no #000. */
-  color: #19191b;
+  background: var(--badge-background);
+  /* The mat grey rather than pure black, so the site has no #000. No
+     badge-text token in Figma yet, so the primitive directly. */
+  color: var(--gray-700);
   font-size: 12px;
   letter-spacing: -0.24px;
   padding: 6px 12px;
@@ -209,7 +210,7 @@
   /* Figma specs rgba(155,155,155,0.25), but over real poster art that
      drowns; a near-opaque panel keeps the text readable anywhere. Same grey
      as the buttons, at 95%. */
-  background: rgba(43, 43, 46, 0.95);
+  background: color-mix(in srgb, var(--popover-background) 95%, transparent);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -227,11 +228,11 @@
 }
 
 .hoverTitle {
-  color: #fff;
+  color: var(--text-primary);
 }
 
 .hoverDirector {
-  color: #a5a5a5;
+  color: var(--text-secondary);
 }
 
 /* Admin-only hide control. Sits at the card's top-left, mirroring where the
@@ -258,8 +259,8 @@
   padding: 0;
   border: none;
   border-radius: 4px;
-  background: #2b2b2e;
-  color: #ffffff;
+  background: var(--button-background);
+  color: var(--text-primary);
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
@@ -272,5 +273,5 @@
 }
 
 .hideButton:hover {
-  background: #4a4a4c;
+  background: var(--button-background-hovered);
 }

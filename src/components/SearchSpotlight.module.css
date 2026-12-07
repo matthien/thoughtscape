@@ -32,7 +32,7 @@
      on hover (2026-12-07; was #8a8a90, stepping to #a5a5a5). */
   font-size: 13px;
   letter-spacing: 0.04em;
-  color: #a5a5a5;
+  color: var(--text-secondary);
   cursor: pointer;
   /* Hidden while a detail view is open or the panel itself is up. */
   opacity: 0;
@@ -48,7 +48,7 @@
 /* Hover steps up to white. While a filter is on, the hint itself reads
    the active filters, so that's what marks it as "on". */
 .hint.hintVisible:hover {
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .hintKey {

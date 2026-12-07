@@ -9,7 +9,9 @@ export const GRID_TILE_URL = (() => {
   // Opaque, so translucent lines don't double up (and brighten) where they
   // cross. Minor is what rgba(150,152,158,0.07) produced on the #19191b mat;
   // major is the button grey (#2B2B2E), a hair brighter than the 0.12 mix it
-  // replaced. If the mat colour changes, revisit both.
+  // replaced. These are the --grid-minor / --grid-major tokens (gray-600 /
+  // gray-500): CSS variables can't reach inside an image, so they're
+  // repeated here. Keep them in step with globals.css and Figma.
   const major = "#2b2b2e";
   const minor = "#222224";
   const minorOffsets = [40, 80, 120, 160];
