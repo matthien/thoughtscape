@@ -5,7 +5,7 @@ export const POSTER_H = 480;
 export const ROW_GAP = 64;
 export const TEXT_W = 360;
 export const COLUMN_GAP = 8;
-export const NAV_ROW_H = 26;
+export const NAV_ROW_H = 30; // arrow button: 14px icon + 8px padding top and bottom
 
 export const ZOOM_SCALE = POSTER_W / CARD_W; // 320/140, same as POSTER_H/CARD_H for movies
 
@@ -22,8 +22,8 @@ const STACK_POSTER_GAP = 32;
 // column, so more of the review fits on screen with it.
 const STACK_POSTER_MAX_W = 240;
 // Space the back button takes at the bottom of the screen: its 40px
-// offset + its 28px height + 24px of breathing room above it.
-const STACK_TEXT_BOTTOM = 40 + 28 + 24;
+// offset + its 32px height + 24px of breathing room above it.
+const STACK_TEXT_BOTTOM = 40 + 32 + 24;
 // Room kept for the text when the screen is too short for a full-width
 // poster: the title row (38) + its 24px gap + about three lines of review.
 // Below that the poster shrinks (and centers) rather than push the text off.

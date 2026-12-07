@@ -4,7 +4,7 @@
 
    New tokens introduced here (not used elsewhere on the site yet):
      panel #2D2D31 · search field #252529 · muted #8a8a90 · faint #5c5c62
-     unlit star #4A4A4C
+     unlit star #4A4A4C (now also the cards' unlit star, via StarRating)
    The chartreuse #E0EA5E is the same token as the card stars, and appears
    only on stars and the selected type pill.
 
@@ -275,8 +275,8 @@
   border-left-color: #e0ea5e;
 }
 
-/* Thumbnails: a miniature of the entry's mat card. Posters keep the mat
-   card's hairline border; books keep the clipped corner and curl. */
+/* Thumbnails: a miniature of the entry's mat card. Posters are borderless
+   like the mat card; books keep the clipped corner and curl. */
 
 .thumbPoster,
 .thumbBook {
@@ -286,8 +286,7 @@
 }
 
 .thumbPoster {
-  border: 0.5px solid rgba(117, 117, 117, 0.25);
-  border-radius: 1px 1px 0 0;
+  border-radius: 0;
   overflow: hidden;
   background: #252529;
 }
@@ -412,13 +411,7 @@
   border-color: rgba(255, 255, 255, 0.26);
 }
 
-/* ── focus + motion ─────────────────────────────────────────────────── */
-
-.hint:focus-visible,
-.panel button:focus-visible {
-  outline: 2px solid #e0ea5e;
-  outline-offset: 2px;
-}
+/* ── motion ─────────────────────────────────────────────────── */
 
 /* No ring on the input itself: it always has focus while the panel is open,
    so a ring would be permanent chrome (and chartreuse outside the stars and

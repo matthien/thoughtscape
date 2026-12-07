@@ -143,17 +143,18 @@
   width: 100px;
   height: 150px;
   object-fit: cover;
-  border-radius: 2px;
-  /* Same hairline as the card on the mat, not a second formulation of it. */
-  border: 0.5px solid rgba(117, 117, 117, 0.25);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  border-radius: 0;
+  /* Same resting and hover shadows as the cards on the mat, as drop-shadow
+     like theirs (Card.module.css explains why not box-shadow). */
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
   cursor: grab;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition: transform 180ms ease, filter 180ms ease;
 }
 
 .cover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+  /* Same lift as a card on the mat (Card.module.css). */
+  transform: translateY(-4px) scale(1.03);
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55)) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
 }
 
 /* Books keep their real aspect ratio (height follows the image at a fixed
@@ -164,7 +165,6 @@
   height: auto;
   max-height: 164px;
   object-fit: contain;
-  border: none;
 }
 
 .meta {
@@ -216,7 +216,7 @@
      than painting the poster at its full intrinsic resolution. */
   width: 100px;
   height: 150px;
-  border-radius: 2px;
+  border-radius: 0;
   object-fit: cover;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
 }
@@ -235,7 +235,7 @@
   z-index: 50;
   pointer-events: none;
   width: 100px;
-  border-radius: 2px;
+  border-radius: 0;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
   transform: translate(-50%, -50%) rotate(-3deg) scale(1.06);
 }

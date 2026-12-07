@@ -345,8 +345,8 @@ export default function Card({
             onPointerDown={onPosterPointerDown}
             title={entry.title}
           >
-            {/* A failed poster leaves the empty bordered box, as the old
-                background-image did, rather than a broken-image icon. */}
+            {/* A failed poster leaves an empty box rather than a
+                broken-image icon. */}
             {entry.cover_url && !posterBroken && (
               <Image
                 {...imageProps(entry.cover_url, posterWidth, image)}
@@ -364,7 +364,7 @@ export default function Card({
             {onHide && <HideControl title={entry.title} onHide={onHide} />}
           </div>
         )}
-        <div style={{ opacity: starsOpacity }}>
+        <div className={styles.stars} style={{ opacity: starsOpacity }}>
           <StarRating rating={entry.rating ?? 0} />
         </div>
 

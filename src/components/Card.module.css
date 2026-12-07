@@ -22,23 +22,17 @@
   position: relative;
   width: calc(140px * var(--card-scale, 1));
   height: calc(210px * var(--card-scale, 1));
-  border-radius: 2px 2px 0 0;
+  border-radius: 0;
   cursor: pointer;
-  transition: transform 180ms ease, box-shadow 180ms ease, width 220ms ease, height 220ms ease;
+  transition: transform 180ms ease, width 220ms ease, height 220ms ease;
 }
 
-/* The poster is an <img> (next/image, for resized WebP files) filling the
-   box, where it used to be a background-image. A background sat under the
-   box's border; a child image paints over its parent's border, so the
-   hairline is drawn by this overlay instead, on top of the image. Same box,
-   same border, same look. */
-.poster::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 0.5px solid rgba(117, 117, 117, 0.25);
-  border-radius: inherit;
-  pointer-events: none;
+/* The star row under the card. Positioned so it paints above the poster or
+   cover: those are positioned too, and positioned elements paint over plain
+   ones regardless of DOM order, so without this the card's drop shadow fell
+   across the stars and darkened them. */
+.stars {
+  position: relative;
 }
 
 .posterImage {
@@ -46,6 +40,12 @@
   border-radius: inherit;
   /* Same native image-drag conflict as the book cover (see .bookWrap). */
   -webkit-user-drag: none;
+  /* The book cover's shadow, by the same mechanism: drop-shadow reads its
+     blur as a standard deviation where box-shadow reads it as twice that,
+     so equal numbers in box-shadow would come out half as soft. It's on the
+     image rather than .poster so the admin hide X isn't shadowed too. */
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  transition: filter 180ms ease;
   user-select: none;
 }
 
@@ -66,7 +66,10 @@
 
 .tilt:hover .poster {
   transform: translateY(-4px) scale(1.03);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.tilt:hover .posterImage {
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55)) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
 }
 
 .tilt:hover .badge {
@@ -81,7 +84,10 @@
 
 .tilt.noHover:hover .poster {
   transform: none;
-  box-shadow: none;
+}
+
+.tilt.noHover:hover .posterImage {
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
 }
 
 .tilt.noHover:hover .badge {
@@ -235,7 +241,7 @@
    deleting anything, and nothing here is destructive. */
 .hideButton {
   position: absolute;
-  /* Above the poster's border overlay (.poster::after). */
+  /* Above the poster image, which next/image positions absolutely. */
   z-index: 1;
   /* Offsets are exactly half the box, so the control straddles the corner
      with half its height above the poster's top edge (and half its width
@@ -253,7 +259,6 @@
   background: #2d2d2d;
   color: rgba(255, 255, 255, 0.8);
   cursor: pointer;
-  box-shadow: 0 4px 2px rgba(0, 0, 0, 0.25);
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease, background 120ms ease;

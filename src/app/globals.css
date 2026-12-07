@@ -32,6 +32,14 @@ a {
   text-decoration: none;
 }
 
+/* One keyboard focus ring for every control on the site, in the star
+   chartreuse, instead of the browser's default (usually blue) outline. */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #e0ea5e;
+  outline-offset: 2px;
+}
+
 /*
  * Deal-in (Canvas.tsx): on the first load, the cards in view start here
  * (14px low) and are dealt onto the mat from the centre outward, rising into
