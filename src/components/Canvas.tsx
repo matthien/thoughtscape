@@ -47,9 +47,25 @@ const DEAL_IMAGE_TIMEOUT_MS = 1500;
 const CARD_FOOTPRINT = { w: CARD_W * 1.15, h: CARD_H * 1.15 + 24 };
 // Before the viewport is known (the server render), posters within this
 // distance of the title are fetched eagerly at high priority: a 1440x900
-// screen, counting cards that straddle its edges. The rest lazy-load as
-// they near the viewport.
+// screen, counting cards that straddle its edges. The rest load through the
+// preload zone below.
 const EAGER_REACH = { x: 800, y: 580 };
+// Preload zone. The browser's own lazy-loading can't see cards coming here:
+// the mat is a clipped box moved by a transform, so Chrome only counts a
+// poster as "near" once it's actually on screen (measured 2026-12-07: 6s
+// after load, 3 of the 79 posters just off screen had loaded). So once the
+// first screenful is in, the canvas fetches everything within
+// PRELOAD_SCREENS screens of the view itself, nearest first, a few at a time,
+// and the zone follows the camera as you pan and zoom -- the way map tiles
+// load. A card, once preloaded, stays loaded.
+const PRELOAD_SCREENS = 2;
+// How many cards join the zone per step, and how often. Small steps keep
+// the nearest posters at the front of the browser's queue.
+const PRELOAD_BATCH = 6;
+const PRELOAD_STEP_MS = 120;
+// Wait for the camera to settle before re-planning the zone, so a pan in
+// progress doesn't re-sort the queue every frame.
+const PRELOAD_SETTLE_MS = 150;
 // Past this zoom, cards ask for their full-size image (see cardImageSizes).
 const SHARP_ZOOM = 1.15;
 
@@ -172,6 +188,53 @@ export default function Canvas({
     liveRef.current = { pan, zoom, phase };
   });
 
+  // Cards inside the preload zone (see PRELOAD_SCREENS). Grows only.
+  const [preloaded, setPreloaded] = useState<ReadonlySet<string>>(() => new Set());
+  // Set once every card in the first screenful has been dealt (its poster
+  // arrived, or DEAL_IMAGE_TIMEOUT_MS passed), or straight away when there
+  // is no deal. Preloading waits for it so background fetches never compete
+  // with what's on screen.
+  const [firstScreenIn, setFirstScreenIn] = useState(false);
+  useEffect(() => {
+    if (!firstScreenIn || viewport.w === 0) return;
+    let step: ReturnType<typeof setInterval> | undefined;
+    const settle = setTimeout(() => {
+      // The view in world coordinates (world = (screen - pan) / zoom),
+      // grown by PRELOAD_SCREENS screens on every side.
+      const w = viewport.w / zoom;
+      const h = viewport.h / zoom;
+      const left = -pan.x / zoom - w * PRELOAD_SCREENS;
+      const top = -pan.y / zoom - h * PRELOAD_SCREENS;
+      const right = left + w * (1 + 2 * PRELOAD_SCREENS);
+      const bottom = top + h * (1 + 2 * PRELOAD_SCREENS);
+      const centre = { x: (-pan.x + viewport.w / 2) / zoom, y: (-pan.y + viewport.h / 2) / zoom };
+      const queue = entries
+        .filter((e) => !preloaded.has(e.id))
+        .filter((e) => e.x + CARD_FOOTPRINT.w > left && e.x < right && e.y + CARD_FOOTPRINT.h > top && e.y < bottom)
+        .map((e) => {
+          const c = cardCenter(e);
+          return { id: e.id, d: Math.hypot(c.x - centre.x, c.y - centre.y) };
+        })
+        .sort((a, b) => a.d - b.d)
+        .map((q) => q.id);
+      if (queue.length === 0) return;
+      const release = () => {
+        const batch = queue.splice(0, PRELOAD_BATCH);
+        setPreloaded((prev) => new Set([...prev, ...batch]));
+        if (queue.length === 0) clearInterval(step);
+      };
+      release();
+      if (queue.length > 0) step = setInterval(release, PRELOAD_STEP_MS);
+    }, PRELOAD_SETTLE_MS);
+    return () => {
+      clearTimeout(settle);
+      clearInterval(step);
+    };
+    // `preloaded` is read, not reacted to: re-planning on every release
+    // would restart the queue each step.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstScreenIn, pan, zoom, viewport, entries]);
+
   function signalReady() {
     if (embedRef.current) postToParent({ type: "thoughtscape:ready" });
   }
@@ -188,6 +251,7 @@ export default function Canvas({
       : Math.max(0, Math.round(plan.start + slot - clock()));
     setDeal((prev) => ({ ...prev, [id]: delay }));
     if (dealReleasedRef.current.size === 1) signalReady();
+    if (dealReleasedRef.current.size === plan.slots.size) setFirstScreenIn(true);
   }
 
   function onCardImageReady(id: string) {
@@ -223,6 +287,7 @@ export default function Canvas({
     const deepLink = !mini && /^\/(film|book)\/.+/.test(window.location.pathname);
     if (!dealing || deepLink) {
       setDealing(false);
+      setFirstScreenIn(true);
       signalReady();
       return;
     }
@@ -253,6 +318,7 @@ export default function Canvas({
     setDeal(show);
 
     if (inView.length === 0) {
+      setFirstScreenIn(true);
       signalReady();
       return;
     }
@@ -852,6 +918,7 @@ export default function Canvas({
                 Math.abs(cardCenter(entry).x - TITLE_POS.x) < EAGER_REACH.x &&
                 Math.abs(cardCenter(entry).y - TITLE_POS.y) < EAGER_REACH.y
               }
+              preload={preloaded.has(entry.id)}
               sharp={sharp}
               onImageReady={() => onCardImageReady(entry.id)}
             />

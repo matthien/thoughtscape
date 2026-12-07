@@ -72,19 +72,22 @@ type ImageLoading = {
   /** In the first screenful: fetch now, at high priority. Everything else
    *  lazy-loads as it nears the viewport. */
   eager?: boolean;
+  /** Inside the canvas's preload zone (see Canvas): fetch now, at low
+   *  priority, so the poster is already there when it's panned into view. */
+  preload?: boolean;
   /** Zoomed in or opened as the detail poster: ask for the full-size file. */
   sharp?: boolean;
   /** Called once, when the image has loaded or failed (or there is none). */
   onReady?: () => void;
 };
 
-function imageProps(url: string, width: number, { eager, sharp }: ImageLoading) {
+function imageProps(url: string, width: number, { eager, preload, sharp }: ImageLoading) {
   return {
     src: url,
     sizes: cardImageSizes(width, Boolean(sharp)),
     unoptimized: !isOptimizable(url),
-    loading: eager ? ("eager" as const) : ("lazy" as const),
-    fetchPriority: eager ? ("high" as const) : undefined,
+    loading: eager || preload ? ("eager" as const) : ("lazy" as const),
+    fetchPriority: eager ? ("high" as const) : preload ? ("low" as const) : undefined,
     draggable: false,
   };
 }
@@ -242,6 +245,7 @@ export default function Card({
   deal,
   now,
   eager,
+  preload,
   sharp,
   onImageReady,
 }: {
@@ -280,6 +284,7 @@ export default function Card({
   now?: number;
   /** See ImageLoading. */
   eager?: boolean;
+  preload?: boolean;
   sharp?: boolean;
   onImageReady?: () => void;
 }) {
@@ -293,7 +298,7 @@ export default function Card({
   // The 5-star size boost is a movie-only deviation (see file header); book
   // covers stay a fixed 140px per the build brief regardless of rating.
   const boosted = !isBook && entry.rating === 5 && !selected;
-  const image: ImageLoading = { eager, sharp: sharp || selected, onReady: onImageReady };
+  const image: ImageLoading = { eager, preload, sharp: sharp || selected, onReady: onImageReady };
   const { imgRef: posterRef, ready: posterReady } = useImageReady(
     isBook ? undefined : onImageReady,
     Boolean(entry.cover_url)

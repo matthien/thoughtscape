@@ -24,12 +24,20 @@
   height: calc(210px * var(--card-scale, 1));
   border-radius: 0;
   cursor: pointer;
-  transition: transform 180ms ease, width 220ms ease, height 220ms ease;
+  /* Visually the book cover's drop-shadow (.bookCover), but as box-shadow:
+     measured 2026-12-07, a drop-shadow filter on all ~86 posters dropped
+     about a fifth of the frames during wheel zoom (worst frames 83-100ms),
+     while box-shadow was as smooth as no shadow at all. box-shadow reads
+     blur as twice drop-shadow's standard deviation, hence the doubled blur
+     values. Books keep the filter: their clipped curl corner needs it, and
+     there are few of them. Don't "fix" the two to match mechanisms. */
+  box-shadow: 0 6px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 180ms ease, box-shadow 180ms ease, width 220ms ease, height 220ms ease;
 }
 
 /* The star row under the card. Positioned so it paints above the poster or
    cover: those are positioned too, and positioned elements paint over plain
-   ones regardless of DOM order, so without this the card's drop shadow fell
+   ones regardless of DOM order, so without this the card's shadow fell
    across the stars and darkened them. */
 .stars {
   position: relative;
@@ -40,12 +48,6 @@
   border-radius: inherit;
   /* Same native image-drag conflict as the book cover (see .bookWrap). */
   -webkit-user-drag: none;
-  /* The book cover's shadow, by the same mechanism: drop-shadow reads its
-     blur as a standard deviation where box-shadow reads it as twice that,
-     so equal numbers in box-shadow would come out half as soft. It's on the
-     image rather than .poster so the admin hide X isn't shadowed too. */
-  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
-  transition: filter 180ms ease;
   user-select: none;
 }
 
@@ -68,10 +70,7 @@
 
 .tilt:hover .poster {
   transform: translateY(-4px) scale(1.03);
-}
-
-.tilt:hover .posterImage {
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55)) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+  box-shadow: 0 10px 44px rgba(0, 0, 0, 0.55), 0 3px 10px rgba(0, 0, 0, 0.5);
 }
 
 .tilt:hover .badge {
@@ -86,10 +85,7 @@
 
 .tilt.noHover:hover .poster {
   transform: none;
-}
-
-.tilt.noHover:hover .posterImage {
-  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  box-shadow: 0 6px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
 .tilt.noHover:hover .badge {
