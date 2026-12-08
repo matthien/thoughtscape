@@ -195,18 +195,20 @@
 
 .iconButton {
   background: var(--button-background);
+  color: var(--icon);
   border: none;
   border-radius: 4px;
   padding: 8px 14px;
   display: flex;
   align-items: center;
   cursor: pointer;
-  transition: background 120ms ease, opacity 120ms ease;
+  transition: background 120ms ease, color 120ms ease, opacity 120ms ease;
   pointer-events: auto;
 }
 
 .iconButton:hover {
   background: var(--button-background-hovered);
+  color: var(--icon-hovered);
 }
 
 .iconButton:disabled {
@@ -216,6 +218,7 @@
 
 .iconButton:disabled:hover {
   background: var(--button-background);
+  color: var(--icon);
 }
 
 .backButton {

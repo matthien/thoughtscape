@@ -1,13 +1,13 @@
 /*
  * Colour tokens. Mirrors the Figma variables exactly (file "Untitled",
- * collections "primitive" and "semantic"), same names, same aliasing:
- * semantic tokens point at primitives, never at raw values.
+ * collections "primitive" and "semantic"; exported to tokens/*.tokens.json),
+ * same names, same aliasing: semantic tokens point at primitives, never at
+ * raw values. Figma's "composed" variables (a primitive at an opacity) are
+ * written as color-mix() of that primitive.
  *
  * Use a semantic token in components. Reach for a primitive only when no
  * semantic token fits yet, and add the missing one in Figma first.
  *
- * Not covered yet: the search panel, the shelf, the admin status line and
- * the login page still use their own older values (deferred design pass).
  * The grid lines are drawn into an SVG image in src/lib/mat.ts, which CSS
  * variables can't reach, so they repeat the hex values there.
  */
@@ -20,22 +20,32 @@
   --gray-500: #2b2b2e;
   --gray-600: #222224;
   --gray-700: #19191b;
+  --gray-800: #0b0b0c;
 
   /* primitive / accent */
   --chartreuse: #e0ea5e;
+
+  /* primitive / status */
+  --red: #ff5a52;
 
   /* semantic / text */
   --text-primary: var(--gray-100);
   --text-secondary: var(--gray-200);
   --text-tertiary: var(--gray-300);
+  --text-inverse: var(--gray-700);
+  --text-error: var(--red);
+  /* Not in Figma yet (Matt, 2026-12-08): add it there to match. */
+  --text-chartreuse: var(--chartreuse);
 
   /* semantic / mat & grid */
   --mat: var(--gray-700);
   --grid-minor: var(--gray-600);
   --grid-major: var(--gray-500);
 
-  /* semantic / popover (the card hover box; used at 95% opacity) */
-  --popover-background: var(--gray-500);
+  /* semantic / surfaces */
+  --surface-overlay: var(--gray-500);
+  --surface-active: var(--gray-600);
+  --surface-plate: color-mix(in srgb, var(--gray-800) 90%, transparent);
 
   /* semantic / button */
   --button-background: var(--gray-500);
@@ -44,12 +54,29 @@
   /* semantic / stars */
   --star-filled: var(--chartreuse);
   --star-unfilled: var(--gray-400);
+  --star-hovered: color-mix(in srgb, var(--chartreuse) 50%, transparent);
 
   /* semantic / badge (the NEW tag) */
   --badge-background: var(--gray-100);
 
-  /* semantic / focus-ring */
-  --focus-ring: var(--chartreuse);
+  /* semantic / highlights */
+  --highlight: var(--chartreuse);
+  --highlight-background: color-mix(in srgb, var(--chartreuse) 22%, transparent);
+
+  /* semantic / borders */
+  --border-light: var(--gray-500);
+  --border-strong: var(--gray-400);
+
+  /* semantic / blur-backdrops */
+  --blur-backdrops: color-mix(in srgb, var(--gray-800) 70%, transparent);
+
+  /* semantic / icon */
+  --icon: var(--gray-200);
+  --icon-hovered: var(--gray-100);
+
+  /* semantic / pill */
+  --pill: var(--gray-600);
+  --pill-selected: var(--chartreuse);
 }
 
 /* The mat's own grey from the very first frame, so nothing flashes black or
@@ -68,7 +95,7 @@ body {
 
 body {
   height: 100%;
-  color: #e8e8ea;
+  color: var(--text-primary);
   background: var(--mat);
   font-family: var(--font-mono), "Courier New", monospace;
   -webkit-font-smoothing: antialiased;
@@ -90,7 +117,7 @@ a {
    chartreuse, instead of the browser's default (usually blue) outline. */
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
 

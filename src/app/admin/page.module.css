@@ -17,23 +17,29 @@
 .label {
   font-size: 11px;
   letter-spacing: 3px;
-  color: #828288;
+  color: var(--text-tertiary);
   text-transform: uppercase;
 }
 
+/* Fill --surface-active (the same as the search box), border on the
+   border tokens (Matt, 2026-12-08). */
 .input {
-  background: #232326;
-  border: 1px solid #35363a;
+  background: var(--surface-active);
+  border: 1px solid var(--border-light);
   border-radius: 4px;
-  color: #e8e8ea;
+  color: var(--text-primary);
   font-family: inherit;
   font-size: 13px;
   padding: 8px 10px;
   outline: none;
 }
 
+.input::placeholder {
+  color: var(--text-secondary);
+}
+
 .input:focus {
-  border-color: #55565a;
+  border-color: var(--border-strong);
 }
 
 .button {
@@ -54,7 +60,7 @@
 
 .error {
   font-size: 12px;
-  /* Same red as the ADMIN MODE status line (placeholder: Matt wants a
-     different colour than red for both). */
-  color: #ff5a52;
+  /* --text-error is still the old admin red: Matt wants a different colour
+     but hasn't picked one. Change the --red primitive, not this line. */
+  color: var(--text-error);
 }

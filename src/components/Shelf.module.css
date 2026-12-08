@@ -10,7 +10,8 @@
    plus a canvas vignette.
 
    Two deliberate deviations from that exploration, both verified in the
-   browser. The surface is flat #26262a rather than rgba(38,38,42,0.97): that
+   browser. The surface is flat (#26262a, now --surface-overlay since 2026-12-08)
+   rather than rgba(38,38,42,0.97): that
    last 3% of translucency let poster art behind the drawer ghost through as
    recognisable shapes rather than a wash, which read as smudges in a UI this
    dark -- the same reason the hover popover on the mat went near-opaque. And
@@ -50,8 +51,8 @@
   min-height: 38px;
   padding: 8px 20px;
   border-radius: 5px 5px 0 0;
-  background: #26262a;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.2);
+  background: var(--surface-overlay);
+  border-top: 1.5px solid var(--border-strong);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -70,7 +71,7 @@
   width: 32px;
   height: 2px;
   border-radius: 1px;
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--border-strong);
   box-sizing: content-box;
   padding: 5px 8px;
   margin: -5px -8px;
@@ -84,12 +85,12 @@
   gap: 10px;
   font-size: 11px;
   letter-spacing: -0.22px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
 .pillDot {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-secondary);
   font-size: 10px;
 }
 
@@ -100,7 +101,7 @@
   bottom: 0;
   z-index: 30;
   overflow: hidden;
-  background: #26262a;
+  background: var(--surface-overlay);
   box-shadow: 0 -40px 100px rgba(0, 0, 0, 0.75);
 }
 
@@ -188,7 +189,7 @@
   min-height: 13px;
   font-size: 10px;
   letter-spacing: -0.2px;
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--text-tertiary);
   font-style: italic;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -199,7 +200,7 @@
   padding: 16px 24px;
   font-size: 11px;
   letter-spacing: -0.22px;
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--text-tertiary);
 }
 
 /* The card flying from the mat into its slot when the X is pressed. Unlike

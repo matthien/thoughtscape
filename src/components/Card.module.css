@@ -56,9 +56,8 @@
   left: calc(140px * var(--card-scale, 1) - 23px);
   top: -14px;
   background: var(--badge-background);
-  /* The mat grey rather than pure black, so the site has no #000. No
-     badge-text token in Figma yet, so the primitive directly. */
-  color: var(--gray-700);
+  /* The mat grey rather than pure black, so the site has no #000. */
+  color: var(--text-inverse);
   font-size: 12px;
   letter-spacing: -0.24px;
   padding: 6px 12px;
@@ -206,7 +205,7 @@
   /* Figma specs rgba(155,155,155,0.25), but over real poster art that
      drowns; a near-opaque panel keeps the text readable anywhere. Same grey
      as the buttons, at 95%. */
-  background: color-mix(in srgb, var(--popover-background) 95%, transparent);
+  background: color-mix(in srgb, var(--surface-overlay) 95%, transparent);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -256,11 +255,11 @@
   border: none;
   border-radius: 4px;
   background: var(--button-background);
-  color: var(--text-primary);
+  color: var(--icon);
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease, background 120ms ease;
+  transition: opacity 180ms ease, background 120ms ease, color 120ms ease;
 }
 
 .tilt:hover .hideButton {
@@ -270,4 +269,5 @@
 
 .hideButton:hover {
   background: var(--button-background-hovered);
+  color: var(--icon-hovered);
 }

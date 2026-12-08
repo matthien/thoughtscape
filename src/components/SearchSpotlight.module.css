@@ -2,11 +2,17 @@
    strip). Values are from Matt's spec. Type is the site's Roboto Mono
    (inherited from body), not the Space Mono the spec named.
 
-   New tokens introduced here (not used elsewhere on the site yet):
-     panel #2D2D31 · search field #252529 · muted #8a8a90 · faint #5c5c62
-     unlit star #4A4A4C (now also the cards' unlit star, via StarRating)
-   The chartreuse #E0EA5E is the same token as the card stars, and appears
-   only on stars and the selected type pill.
+   Colours are on the site's semantic variables (globals.css), 2026-12-08
+   (Matt): panel --surface-overlay, outline and dividers --border-strong,
+   backdrop --blur-backdrops, pills --pill / --pill-selected with
+   --text-inverse text, highlighted row --surface-active with a
+   --highlight bar, matched letters --highlight on --highlight-background,
+   preview stars --star-hovered. Text uses the three text levels (the
+   spec's #e8e8ea / #8a8a90 / #5c5c62 became primary / secondary /
+   tertiary). The footer's key boxes outline in currentColor like the
+   mat's hint key; the row hover tint was removed. Search box
+   --surface-active, poster-thumbnail placeholder --surface-overlay,
+   "clear filters" --pill (--button-background-hovered on hover).
 
    No hand-written vendor prefixes -- see "CSS authoring rules" in
    CLAUDE.md (backdrop-filter in particular). */
@@ -79,7 +85,7 @@
   justify-content: center;
   align-items: flex-start;
   padding-top: 92px;
-  background: rgba(8, 8, 10, 0.72);
+  background: var(--blur-backdrops);
   backdrop-filter: blur(3px);
   cursor: default;
   animation: fadeIn 140ms ease;
@@ -93,8 +99,8 @@
 
 .panel {
   width: min(480px, 100% - 44px);
-  background: #2d2d31;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
   overflow: hidden;
@@ -116,8 +122,8 @@
   align-items: center;
   gap: 11px;
   padding: 15px 17px;
-  background: #252529;
-  color: #5c5c62;
+  background: var(--surface-active);
+  color: var(--icon);
   cursor: text;
 }
 
@@ -133,22 +139,22 @@
   outline: none;
   font: inherit;
   font-size: 14px;
-  color: #e8e8ea;
+  color: var(--text-primary);
 }
 
 .input::placeholder {
-  color: #5c5c62;
+  color: var(--text-tertiary);
 }
 
 .panel .clearQuery {
   font-size: 18px;
   line-height: 1;
   padding: 0 2px;
-  color: #5c5c62;
+  color: var(--icon);
 }
 
 .panel .clearQuery:hover {
-  color: #8a8a90;
+  color: var(--icon-hovered);
 }
 
 /* ROW 2 — facets */
@@ -159,7 +165,7 @@
   flex-wrap: wrap;
   gap: 10px;
   padding: 11px 17px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid var(--border-strong);
 }
 
 .pills {
@@ -170,19 +176,19 @@
 .panel .pill {
   padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--pill);
   font-size: 10.5px;
-  color: #8a8a90;
+  color: var(--text-secondary);
   transition: background 120ms ease, color 120ms ease;
 }
 
 .panel .pill:hover {
-  color: #e8e8ea;
+  color: var(--text-primary);
 }
 
 .panel .pill.pillOn {
-  background: #e0ea5e;
-  color: #16170f;
+  background: var(--pill-selected);
+  color: var(--text-inverse);
 }
 
 .rating {
@@ -196,7 +202,7 @@
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: #5c5c62;
+  color: var(--text-tertiary);
 }
 
 .stars {
@@ -235,15 +241,15 @@
 }
 
 .starUnlit {
-  fill: #4a4a4c;
+  fill: var(--star-unfilled);
 }
 
 .starPreview {
-  fill: rgba(224, 234, 94, 0.5);
+  fill: var(--star-hovered);
 }
 
 .starLit {
-  fill: #e0ea5e;
+  fill: var(--star-filled);
 }
 
 /* RESULTS — only while a filter is on */
@@ -254,7 +260,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid var(--border-strong);
 }
 
 .result {
@@ -266,14 +272,11 @@
   cursor: pointer;
 }
 
-.result:hover {
-  background: rgba(255, 255, 255, 0.03);
-}
 
 /* Highlighted = what Enter would open. Wins over hover. */
 .result.resultOn {
-  background: rgba(255, 255, 255, 0.06);
-  border-left-color: #e0ea5e;
+  background: var(--surface-active);
+  border-left-color: var(--highlight);
 }
 
 /* Thumbnails: a miniature of the entry's mat card. Posters are borderless
@@ -289,7 +292,7 @@
 .thumbPoster {
   border-radius: 0;
   overflow: hidden;
-  background: #252529;
+  background: var(--surface-overlay);
 }
 
 .thumbBook {
@@ -318,15 +321,15 @@
 
 .resultTitle {
   font-size: 12px;
-  color: #e8e8ea;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .mark {
-  background: rgba(224, 234, 94, 0.22);
-  color: #e0ea5e;
+  background: var(--highlight-background);
+  color: var(--highlight);
   border-radius: 2px;
 }
 
@@ -334,7 +337,7 @@
   margin-top: 3px;
   font-size: 9.5px;
   letter-spacing: 0.06em;
-  color: #5c5c62;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -350,13 +353,13 @@
 
 .empty {
   padding: 20px 17px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid var(--border-strong);
   font-size: 11px;
-  color: #5c5c62;
+  color: var(--text-tertiary);
 }
 
 .emptyQuery {
-  color: #8a8a90;
+  color: var(--text-secondary);
 }
 
 /* FOOTER — key hints + count */
@@ -366,15 +369,19 @@
   align-items: center;
   gap: 12px;
   padding: 9px 17px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid var(--border-strong);
   font-size: 9.5px;
-  color: #5c5c62;
+  color: var(--text-tertiary);
 }
 
+/* Same treatment as the mat's "/ search" hint key (.hintKey): the outline
+   is the text's own colour, so it follows the footer's --text-tertiary.
+   Padding stays smaller to suit the footer's 9.5px type. */
 .key {
   padding: 0 4px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid currentColor;
   border-radius: 3px;
+  color: var(--icon);
   font: inherit;
 }
 
@@ -384,32 +391,32 @@
   display: flex;
   align-items: center;
   padding: 10px 17px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.025);
+  border-top: 1px solid var(--border-strong);
   font-size: 11px;
-  color: #8a8a90;
+  color: var(--text-secondary);
 }
 
 .count {
   font-weight: 600;
-  color: #e8e8ea;
+  color: var(--text-primary);
 }
 
+/* Small, pill-sized chip on palette variables (Matt, 2026-12-08): filled
+   like the unselected pills, button-hover grey on hover, no outline. It was
+   translucent white with a white outline. */
 .panel .clearAll {
   margin-left: auto;
   padding: 5px 11px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--pill);
   border-radius: 5px;
   font-size: 10.5px;
-  color: #8a8a90;
-  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+  color: var(--text-secondary);
+  transition: color 120ms ease, background 120ms ease;
 }
 
 .panel .clearAll:hover {
-  color: #e8e8ea;
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.26);
+  color: var(--text-primary);
+  background: var(--button-background-hovered);
 }
 
 /* ── motion ─────────────────────────────────────────────────── */
