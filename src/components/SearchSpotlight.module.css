@@ -27,7 +27,7 @@
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-8);
   max-width: calc(100vw - 40px);
   padding: 0;
   background: none;
@@ -58,7 +58,7 @@
 }
 
 .hintKey {
-  padding: 1px 6px;
+  padding: var(--space-2) var(--space-8);
   /* currentColor: the box follows the text, #a5a5a5 at rest, white on hover. */
   border: 1px solid currentColor;
   border-radius: 3px;
@@ -120,8 +120,8 @@
 .searchRow {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 15px 17px;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-16);
   background: var(--surface-active);
   color: var(--icon);
   cursor: text;
@@ -149,7 +149,7 @@
 .panel .clearQuery {
   font-size: 18px;
   line-height: 1;
-  padding: 0 2px;
+  padding: 0 var(--space-2);
   color: var(--icon);
 }
 
@@ -163,18 +163,18 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 11px 17px;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
   border-top: 1px solid var(--border-strong);
 }
 
 .pills {
   display: flex;
-  gap: 6px;
+  gap: var(--space-8);
 }
 
 .panel .pill {
-  padding: 5px 11px;
+  padding: var(--space-4) var(--space-12);
   border-radius: 999px;
   background: var(--pill);
   font-size: 10.5px;
@@ -194,7 +194,7 @@
 .rating {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
   margin-left: auto;
 }
 
@@ -213,7 +213,7 @@
   position: relative;
   display: flex;
   /* A little hit area around each star while keeping the row tight. */
-  padding: 4px 1.5px;
+  padding: var(--space-4) var(--space-2);
 }
 
 /* Each star is split into two invisible click targets laid over it: left
@@ -266,8 +266,8 @@
 .result {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 9px 17px;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-16);
   border-left: 2px solid transparent;
   cursor: pointer;
 }
@@ -334,7 +334,7 @@
 }
 
 .resultSub {
-  margin-top: 3px;
+  margin-top: var(--space-2);
   font-size: 9.5px;
   letter-spacing: 0.06em;
   color: var(--text-secondary);
@@ -352,7 +352,7 @@
 /* No results */
 
 .empty {
-  padding: 20px 17px;
+  padding: var(--space-24) var(--space-16);
   border-top: 1px solid var(--border-strong);
   font-size: 11px;
   color: var(--text-tertiary);
@@ -367,8 +367,8 @@
 .footer {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 9px 17px;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-16);
   border-top: 1px solid var(--border-strong);
   font-size: 9.5px;
   color: var(--text-tertiary);
@@ -378,7 +378,7 @@
    is the text's own colour, so it follows the footer's --text-tertiary.
    Padding stays smaller to suit the footer's 9.5px type. */
 .key {
-  padding: 0 4px;
+  padding: 0 var(--space-4);
   border: 1px solid currentColor;
   border-radius: 3px;
   color: var(--icon);
@@ -390,7 +390,7 @@
 .statusBand {
   display: flex;
   align-items: center;
-  padding: 10px 17px;
+  padding: var(--space-8) var(--space-16);
   border-top: 1px solid var(--border-strong);
   font-size: 11px;
   color: var(--text-secondary);
@@ -406,7 +406,7 @@
    translucent white with a white outline. */
 .panel .clearAll {
   margin-left: auto;
-  padding: 5px 11px;
+  padding: var(--space-4) var(--space-12);
   background: var(--pill);
   border-radius: 5px;
   font-size: 10.5px;

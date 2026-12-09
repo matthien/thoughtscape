@@ -77,6 +77,18 @@
   /* semantic / pill */
   --pill: var(--gray-600);
   --pill-selected: var(--chartreuse);
+
+  /* Spacing scale (2026-12-09; not in Figma yet). Every padding, margin and
+     gap uses one of these. Named by pixel value so the CSS reads plainly.
+     Left raw on purpose: layout offsets that place one thing on the page
+     rather than space things apart (the search panel's 92px top, the detail
+     view's 144px bottom). */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
 }
 
 /* The mat's own grey from the very first frame, so nothing flashes black or

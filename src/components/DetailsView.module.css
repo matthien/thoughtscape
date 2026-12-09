@@ -2,14 +2,14 @@
   position: fixed;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--space-24);
   pointer-events: none;
   transition: opacity 200ms ease, transform 200ms ease;
 }
 
 .heading {
   display: flex;
-  gap: 24px;
+  gap: var(--space-24);
   align-items: flex-start;
   width: 100%;
 }
@@ -17,7 +17,7 @@
 .titleBlock {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-4);
   flex: 1;
   min-width: 0;
 }
@@ -34,13 +34,13 @@
    the count on its first line. */
 .titleRow {
   display: flex;
-  gap: 12px;
+  gap: var(--space-12);
   align-items: flex-start;
 }
 
 .rewatch {
   display: flex;
-  gap: 4px;
+  gap: var(--space-4);
   align-items: center;
   flex-shrink: 0;
   font-size: 14px;
@@ -107,7 +107,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-2);
   text-align: center;
   color: var(--text-primary);
   font-size: 12px;
@@ -188,7 +188,7 @@
 .navRow {
   position: fixed;
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
   justify-content: flex-end;
   transition: opacity 200ms ease;
 }
@@ -198,7 +198,7 @@
   color: var(--icon);
   border: none;
   border-radius: 4px;
-  padding: 8px 14px;
+  padding: var(--space-8) var(--space-16);
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -231,7 +231,7 @@
   color: var(--text-primary);
   border: none;
   border-radius: 4px;
-  padding: 8px 14px;
+  padding: var(--space-8) var(--space-16);
   font-family: inherit;
   font-size: 12px;
   letter-spacing: -0.24px;

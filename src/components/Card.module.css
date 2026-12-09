@@ -14,7 +14,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: var(--space-2);
   transform: rotate(var(--rotation, 0deg));
 }
 
@@ -60,7 +60,7 @@
   color: var(--text-inverse);
   font-size: 12px;
   letter-spacing: -0.24px;
-  padding: 6px 12px;
+  padding: var(--space-4) var(--space-12);
   border-radius: 4px;
   white-space: nowrap;
   pointer-events: none;
@@ -201,14 +201,14 @@
   left: calc(140px * var(--card-scale, 1) + 12px);
   top: calc(75px * var(--card-scale, 1));
   width: 168px;
-  padding: 4px;
+  padding: var(--space-4);
   /* Figma specs rgba(155,155,155,0.25), but over real poster art that
      drowns; a near-opaque panel keeps the text readable anywhere. Same grey
      as the buttons, at 95%. */
   background: color-mix(in srgb, var(--surface-overlay) 95%, transparent);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-4);
   font-size: 12px;
   letter-spacing: -0.24px;
   pointer-events: none;
