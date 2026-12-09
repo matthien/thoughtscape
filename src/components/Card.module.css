@@ -206,7 +206,7 @@
   /* Figma specs rgba(155,155,155,0.25), but over real poster art that
      drowns; a near-opaque panel keeps the text readable anywhere. Same grey
      as the buttons, at 95%. */
-  background: color-mix(in srgb, var(--surface-overlay) 95%, transparent);
+  background: var(--surface-popover);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);

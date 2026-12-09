@@ -55,6 +55,7 @@
   --surface-overlay: var(--gray-500);
   --surface-active: var(--gray-600);
   --surface-plate: color-mix(in srgb, var(--gray-800) 90%, transparent);
+  --surface-popover: color-mix(in srgb, var(--gray-500) 95%, transparent);
 
   /* button */
   --button-background: var(--gray-500);
@@ -149,6 +150,12 @@
      NAV_ROW_H and STACK_TEXT_BOTTOM in detailLayout.ts assume md. */
   --control-height-sm: 24px;
   --control-height-md: 32px;
+
+  /* border-width: every border, divider and outline. 1 for borders and
+     dividers, 2 for emphasis (focus ring, the highlighted result's bar).
+     Whole pixels only: half pixels blur at 1x. */
+  --border-width-1: 1px;
+  --border-width-2: 2px;
 }
 
 /* The mat's own grey from the very first frame, so nothing flashes black or
@@ -189,8 +196,8 @@ a {
    chartreuse, instead of the browser's default (usually blue) outline. */
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--highlight);
-  outline-offset: 2px;
+  outline: var(--border-width-2) solid var(--highlight);
+  outline-offset: var(--space-2);
 }
 
 /*

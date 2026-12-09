@@ -312,6 +312,40 @@
           }
         }
       }
+    },
+    "surface-popover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.16862745583057404,
+          0.16862745583057404,
+          0.18039216101169586
+        ],
+        "alpha": 0.95,
+        "hex": "#2B2B2E"
+      },
+      "$extensions": {
+        "com.figma.variableId": "VariableID:282:283",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ],
+        "com.figma.composedColor": {
+          "colorArg": {
+            "type": "alias",
+            "alias": {
+              "targetVariableId": "VariableID:255:489",
+              "targetVariableName": "gray/gray-500",
+              "targetVariableSetId": "VariableCollectionId:7:165",
+              "targetVariableSetName": "color-primitive"
+            }
+          },
+          "opacityArg": {
+            "type": "number",
+            "value": 95
+          }
+        }
+      }
     }
   },
   "button": {

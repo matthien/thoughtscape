@@ -26,7 +26,7 @@
    border tokens (Matt, 2026-12-08). */
 .input {
   background: var(--surface-active);
-  border: 1px solid var(--border-light);
+  border: var(--border-width-1) solid var(--border-light);
   border-radius: var(--radius-4);
   color: var(--text-primary);
   font-family: inherit;
