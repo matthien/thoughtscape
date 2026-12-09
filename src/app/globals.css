@@ -1,18 +1,26 @@
 /*
- * Colour tokens. Mirrors the Figma variables exactly (file "Untitled",
- * collections "primitive" and "semantic"; exported to tokens/*.tokens.json),
- * same names, same aliasing: semantic tokens point at primitives, never at
- * raw values. Figma's "composed" variables (a primitive at an opacity) are
- * written as color-mix() of that primitive.
+ * Design tokens. Mirrors the Figma variables exactly (file "Untitled"),
+ * one section per Figma collection, in Figma's order: color-primitive,
+ * color-semantic, spacing, radius, typography, size. Same names, same
+ * aliasing. The Figma export lives in tokens/<collection>.tokens.json;
+ * re-export it whenever the variables change.
  *
- * Use a semantic token in components. Reach for a primitive only when no
- * semantic token fits yet, and add the missing one in Figma first.
+ * Semantic tokens point at primitives, never at raw values. Figma's
+ * "composed" colours (a primitive at an opacity) are written as color-mix()
+ * of that primitive. Use semantic tokens in components; reach for a
+ * primitive only when no semantic token fits yet, and add the missing one in
+ * Figma first.
+ *
+ * Code-only: the two --tracking-* values. In Figma, tracking lives on the
+ * text styles (14/regular, 11/caps, ...) rather than in a variable.
  *
  * The grid lines are drawn into an SVG image in src/lib/mat.ts, which CSS
  * variables can't reach, so they repeat the hex values there.
  */
 :root {
-  /* primitive / gray */
+  /* ── color-primitive ─────────────────────────────────────────────── */
+
+  /* gray */
   --gray-100: #ffffff;
   --gray-200: #a5a5a5;
   --gray-300: #737378;
@@ -22,48 +30,83 @@
   --gray-700: #19191b;
   --gray-800: #0b0b0c;
 
-  /* primitive / accent */
+  /* accent */
   --chartreuse: #e0ea5e;
 
-  /* primitive / status */
+  /* status */
   --red: #ff5a52;
 
-  /* semantic / text */
+  /* ── color-semantic ──────────────────────────────────────────────── */
+
+  /* text */
   --text-primary: var(--gray-100);
   --text-secondary: var(--gray-200);
   --text-tertiary: var(--gray-300);
   --text-inverse: var(--gray-700);
-  --text-error: var(--red);
-  /* Not in Figma yet (Matt, 2026-12-08): add it there to match. */
+  --text-error: var(--red); /* the old admin red, kept (Matt, 2026-12-09) */
   --text-chartreuse: var(--chartreuse);
 
-  /* semantic / mat & grid */
+  /* mat & grid */
   --mat: var(--gray-700);
   --grid-minor: var(--gray-600);
   --grid-major: var(--gray-500);
 
-  /* semantic / surfaces */
+  /* surfaces */
   --surface-overlay: var(--gray-500);
   --surface-active: var(--gray-600);
   --surface-plate: color-mix(in srgb, var(--gray-800) 90%, transparent);
 
-  /* semantic / button */
+  /* button */
   --button-background: var(--gray-500);
   --button-background-hovered: var(--gray-400);
-  /* Every button's side padding (2026-12-09; not in Figma yet). Height
-     comes from --control-height-md, so there's no vertical padding token. */
+
+  /* stars */
+  --star-filled: var(--chartreuse);
+  --star-unfilled: var(--gray-400);
+  --star-hovered: color-mix(in srgb, var(--chartreuse) 50%, transparent);
+
+  /* badge (the NEW tag) */
+  --badge-background: var(--gray-100);
+
+  /* highlights */
+  --highlight: var(--chartreuse);
+  --highlight-background: color-mix(in srgb, var(--chartreuse) 22%, transparent);
+
+  /* borders */
+  --border-light: var(--gray-500);
+  --border-strong: var(--gray-400);
+
+  /* blur-backdrops */
+  --blur-backdrops: color-mix(in srgb, var(--gray-800) 70%, transparent);
+
+  /* icon */
+  --icon: var(--gray-200);
+  --icon-hovered: var(--gray-100);
+
+  /* pill */
+  --pill: var(--gray-600);
+  --pill-selected: var(--chartreuse);
+
+  /* ── spacing ─────────────────────────────────────────────────────── */
+  /* Every padding, margin and gap uses one of these. Named by pixel value
+     so the CSS reads plainly. Left raw on purpose: layout offsets that
+     place one thing on the page rather than space things apart (the search
+     panel's 92px top, the detail view's 144px bottom). */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+
+  /* button: every button's side padding. Height comes from
+     --control-height-md, so there's no vertical padding token. The ADMIN
+     MODE plate and the search rows also use 8 / 16 but aren't buttons, so
+     they stay on --space-* and don't move when this does. */
   --button-padding-width: var(--space-16);
 
-  /* Control heights (2026-12-09; not in Figma yet). Anything you click or
-     type into sets its height from one of these and centres its content.
-       sm 24   search pills, "clear filters", the admin hide X on cards
-       md 32   every button (text and arrow), the login field
-     NAV_ROW_H and STACK_TEXT_BOTTOM in detailLayout.ts assume md. */
-  --control-height-sm: 24px;
-  --control-height-md: 32px;
-
-  /* Corner radius (2026-12-09; not in Figma yet).
-       2     key boxes ("/" hint, search footer), matched-letter highlight
+  /* ── radius ──────────────────────────────────────────────────────── */
+  /*   2     key boxes ("/" hint, search footer), matched-letter highlight
        4     buttons, fields, "clear filters", NEW badge, admin plate, shelf pill
        8     the search panel
        full  the search filter pills, the shelf grab bar
@@ -73,63 +116,39 @@
   --radius-8: 8px;
   --radius-full: 999px;
 
-  /* semantic / stars */
-  --star-filled: var(--chartreuse);
-  --star-unfilled: var(--gray-400);
-  --star-hovered: color-mix(in srgb, var(--chartreuse) 50%, transparent);
-
-  /* semantic / badge (the NEW tag) */
-  --badge-background: var(--gray-100);
-
-  /* semantic / highlights */
-  --highlight: var(--chartreuse);
-  --highlight-background: color-mix(in srgb, var(--chartreuse) 22%, transparent);
-
-  /* semantic / borders */
-  --border-light: var(--gray-500);
-  --border-strong: var(--gray-400);
-
-  /* semantic / blur-backdrops */
-  --blur-backdrops: color-mix(in srgb, var(--gray-800) 70%, transparent);
-
-  /* semantic / icon */
-  --icon: var(--gray-200);
-  --icon-hovered: var(--gray-100);
-
-  /* semantic / pill */
-  --pill: var(--gray-600);
-  --pill-selected: var(--chartreuse);
-
-  /* Spacing scale (2026-12-09; not in Figma yet). Every padding, margin and
-     gap uses one of these. Named by pixel value so the CSS reads plainly.
-     Left raw on purpose: layout offsets that place one thing on the page
-     rather than space things apart (the search panel's 92px top, the detail
-     view's 144px bottom). */
-  --space-2: 2px;
-  --space-4: 4px;
-  --space-8: 8px;
-  --space-12: 12px;
-  --space-16: 16px;
-  --space-24: 24px;
-
-  /* Type scale (2026-12-09; not in Figma yet). Roboto Mono, weights 400 and
-     600 only. Each size has one line height, on the 4px grid:
-       14 / 20   titles, review text, search input and hint
+  /* ── typography ──────────────────────────────────────────────────── */
+  /* Roboto Mono, weights 400 and 600 only. Each size has one line height,
+     on the 4px grid (Figma text styles of the same names pair them):
+       14 / 20   titles, review text, search input and hint, login field
        12 / 16   body: buttons, director line, popover, badge, result titles
        11 / 16   small: shelf labels, status band, empty states, ADMIN MODE
        10 / 12   caption: pills, result subtitles, footer, shelf review line
-     Tracking is -2% of the size everywhere, +16% on uppercase labels.
-     The ruler (Inter 8px) and the search box's 18px clear-x (an icon) sit
-     outside the scale. */
+     The ruler (Inter 8px, Figma style "ruler") and the search box's 18px
+     clear-x (an icon) sit outside the scale. */
+
+  /* font-size */
   --font-size-10: 10px;
   --font-size-11: 11px;
   --font-size-12: 12px;
   --font-size-14: 14px;
+
+  /* line-height */
   --line-height-12: 12px;
   --line-height-16: 16px;
   --line-height-20: 20px;
-  --tracking-tight: -0.02em;
-  --tracking-caps: 0.16em;
+
+  /* tracking (code-only; on the text styles in Figma) */
+  --tracking-tight: -0.02em; /* everything lowercase */
+  --tracking-caps: 0.16em; /* uppercase labels */
+
+  /* ── size ────────────────────────────────────────────────────────── */
+  /* control: anything you click or type into sets its height from one of
+     these and centres its content.
+       sm 24   search pills, "clear filters", the admin hide X on cards
+       md 32   every button (text and arrow), the login field
+     NAV_ROW_H and STACK_TEXT_BOTTOM in detailLayout.ts assume md. */
+  --control-height-sm: 24px;
+  --control-height-md: 32px;
 }
 
 /* The mat's own grey from the very first frame, so nothing flashes black or
