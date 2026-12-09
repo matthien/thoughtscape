@@ -50,6 +50,28 @@
   /* semantic / button */
   --button-background: var(--gray-500);
   --button-background-hovered: var(--gray-400);
+  /* Every button's side padding (2026-12-09; not in Figma yet). Height
+     comes from --control-height-md, so there's no vertical padding token. */
+  --button-padding-width: var(--space-16);
+
+  /* Control heights (2026-12-09; not in Figma yet). Anything you click or
+     type into sets its height from one of these and centres its content.
+       sm 24   search pills, "clear filters", the admin hide X on cards
+       md 32   every button (text and arrow), the login field
+     NAV_ROW_H and STACK_TEXT_BOTTOM in detailLayout.ts assume md. */
+  --control-height-sm: 24px;
+  --control-height-md: 32px;
+
+  /* Corner radius (2026-12-09; not in Figma yet).
+       2     key boxes ("/" hint, search footer), matched-letter highlight
+       4     buttons, fields, "clear filters", NEW badge, admin plate, shelf pill
+       8     the search panel
+       full  the search filter pills, the shelf grab bar
+     Square (0) is deliberate, not a step: posters and covers. */
+  --radius-2: 2px;
+  --radius-4: 4px;
+  --radius-8: 8px;
+  --radius-full: 999px;
 
   /* semantic / stars */
   --star-filled: var(--chartreuse);
@@ -89,6 +111,25 @@
   --space-12: 12px;
   --space-16: 16px;
   --space-24: 24px;
+
+  /* Type scale (2026-12-09; not in Figma yet). Roboto Mono, weights 400 and
+     600 only. Each size has one line height, on the 4px grid:
+       14 / 20   titles, review text, search input and hint
+       12 / 16   body: buttons, director line, popover, badge, result titles
+       11 / 16   small: shelf labels, status band, empty states, ADMIN MODE
+       10 / 12   caption: pills, result subtitles, footer, shelf review line
+     Tracking is -2% of the size everywhere, +16% on uppercase labels.
+     The ruler (Inter 8px) and the search box's 18px clear-x (an icon) sit
+     outside the scale. */
+  --font-size-10: 10px;
+  --font-size-11: 11px;
+  --font-size-12: 12px;
+  --font-size-14: 14px;
+  --line-height-12: 12px;
+  --line-height-16: 16px;
+  --line-height-20: 20px;
+  --tracking-tight: -0.02em;
+  --tracking-caps: 0.16em;
 }
 
 /* The mat's own grey from the very first frame, so nothing flashes black or

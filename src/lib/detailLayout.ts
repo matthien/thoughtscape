@@ -5,7 +5,7 @@ export const POSTER_H = 480;
 export const ROW_GAP = 64;
 export const TEXT_W = 360;
 export const COLUMN_GAP = 8;
-export const NAV_ROW_H = 30; // arrow button: 14px icon + 8px padding top and bottom
+export const NAV_ROW_H = 32; // arrow button height: --control-height-md in globals.css
 
 export const ZOOM_SCALE = POSTER_W / CARD_W; // 320/140, same as POSTER_H/CARD_H for movies
 
@@ -25,9 +25,11 @@ const STACK_POSTER_MAX_W = 240;
 // offset + its 32px height + 24px of breathing room above it.
 const STACK_TEXT_BOTTOM = 40 + 32 + 24;
 // Room kept for the text when the screen is too short for a full-width
-// poster: the title row (38) + its 24px gap + about three lines of review.
+// poster: the title row (20px title + 4px gap + 16px director line = 40)
+// + its 24px gap + three 20px lines of review (line heights from the type
+// scale in globals.css; change them together).
 // Below that the poster shrinks (and centers) rather than push the text off.
-const STACK_TEXT_MIN = 38 + 24 + 54;
+const STACK_TEXT_MIN = 40 + 24 + 60;
 
 // A card's height on the mat, in world units at zoom 1. Movie cards are a
 // fixed 140x210 (2:3). Book covers aren't uniform -- their height follows

@@ -23,10 +23,11 @@
 }
 
 .title {
-  font-size: 14px;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--tracking-tight);
   font-weight: 600;
   color: var(--text-primary);
-  letter-spacing: -0.28px;
 }
 
 /* Rewatched films carry a loop icon + watch count after the title (Figma:
@@ -43,23 +44,26 @@
   gap: var(--space-4);
   align-items: center;
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--tracking-tight);
   color: var(--text-secondary);
-  letter-spacing: -0.28px;
   white-space: nowrap;
   pointer-events: auto;
 }
 
 .director {
-  font-size: 12px;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--tracking-tight);
   color: var(--text-secondary);
-  letter-spacing: -0.24px;
 }
 
 .review {
-  font-size: 14px;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--tracking-tight);
   color: var(--text-primary);
-  letter-spacing: -0.28px;
   white-space: pre-wrap;
   max-height: 420px;
   overflow-y: auto;
@@ -110,9 +114,10 @@
   gap: var(--space-2);
   text-align: center;
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--tracking-tight);
   font-weight: 400;
-  letter-spacing: -0.24px;
   white-space: nowrap;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.8);
 }
@@ -197,10 +202,13 @@
   background: var(--button-background);
   color: var(--icon);
   border: none;
-  border-radius: 4px;
-  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-4);
+  /* Height from the control scale, text centred; padding on the sides only. */
+  height: var(--control-height-md);
+  padding: 0 var(--button-padding-width);
   display: flex;
   align-items: center;
+  justify-content: center;
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease, opacity 120ms ease;
   pointer-events: auto;
@@ -222,6 +230,9 @@
 }
 
 .backButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   position: fixed;
   left: 50%;
   bottom: 96px;
@@ -230,11 +241,14 @@
   background: var(--button-background);
   color: var(--text-primary);
   border: none;
-  border-radius: 4px;
-  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-4);
+  /* Height from the control scale, text centred; padding on the sides only. */
+  height: var(--control-height-md);
+  padding: 0 var(--button-padding-width);
   font-family: inherit;
-  font-size: 12px;
-  letter-spacing: -0.24px;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--tracking-tight);
   cursor: pointer;
   transition: background 120ms ease;
 }

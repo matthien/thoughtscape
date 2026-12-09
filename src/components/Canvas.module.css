@@ -46,8 +46,9 @@
   gap: var(--space-4);
   width: 296px;
   text-align: center;
-  font-size: 14px;
-  letter-spacing: -0.28px;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--tracking-tight);
   pointer-events: none;
   transition: opacity 300ms ease;
 }
@@ -63,6 +64,9 @@
 }
 
 .resetButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   position: fixed;
   left: 50%;
   bottom: 96px;
@@ -71,11 +75,14 @@
   background: var(--button-background);
   color: var(--text-primary);
   border: none;
-  border-radius: 4px;
-  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-4);
+  /* Height from the control scale, text centred; padding on the sides only. */
+  height: var(--control-height-md);
+  padding: 0 var(--button-padding-width);
   font-family: inherit;
-  font-size: 12px;
-  letter-spacing: -0.24px;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--tracking-tight);
   cursor: pointer;
   opacity: 0;
   pointer-events: none;

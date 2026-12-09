@@ -58,10 +58,11 @@
   background: var(--badge-background);
   /* The mat grey rather than pure black, so the site has no #000. */
   color: var(--text-inverse);
-  font-size: 12px;
-  letter-spacing: -0.24px;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--tracking-tight);
   padding: var(--space-4) var(--space-12);
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   white-space: nowrap;
   pointer-events: none;
   transition: transform 180ms ease;
@@ -209,8 +210,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  font-size: 12px;
-  letter-spacing: -0.24px;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--tracking-tight);
   pointer-events: none;
   opacity: 0;
   transform: translateX(-6px);
@@ -244,16 +246,16 @@
   /* Offsets are exactly half the box, so the control straddles the corner
      with half its height above the poster's top edge (and half its width
      past the left edge, keeping the overhang even on both axes). */
-  left: -13px;
-  top: -13px;
-  width: 26px;
-  height: 26px;
+  left: calc(var(--control-height-sm) / -2);
+  top: calc(var(--control-height-sm) / -2);
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-4);
   background: var(--button-background);
   color: var(--icon);
   cursor: pointer;
