@@ -16,7 +16,7 @@ import {
   CARD_W,
   CARD_H,
 } from "@/lib/detailLayout";
-import { TITLE_POS, GRID_TILE_URL, centerPan } from "@/lib/mat";
+import { TITLE_POS, GRID_TILE_URL, centerPan, gridRect } from "@/lib/mat";
 import { hasEmbedParam, postToParent, withEmbedParam } from "@/lib/embed";
 import Card, { type CardDeal } from "./Card";
 import DetailsView from "./DetailsView";
@@ -861,6 +861,7 @@ export default function Canvas({
         <div
           className={styles.grid}
           style={{
+            ...gridRect(camera, camera.scale, vw, vh),
             backgroundImage: GRID_TILE_URL,
             opacity: phase === "details" ? 0.3 : 1,
           }}

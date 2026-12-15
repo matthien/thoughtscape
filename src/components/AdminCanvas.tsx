@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MediaEntry } from "@/lib/types";
 import { animateValue, easeOutCubic, lerp, CARD_W, CARD_H } from "@/lib/detailLayout";
-import { TITLE_POS, GRID_TILE_URL, centerPan } from "@/lib/mat";
+import { TITLE_POS, GRID_TILE_URL, centerPan, gridRect } from "@/lib/mat";
 import Card from "./Card";
 import Shelf, { type Incoming } from "./Shelf";
 import styles from "./AdminCanvas.module.css";
@@ -373,7 +373,10 @@ export default function AdminCanvas({
         className={styles.world}
         style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
       >
-        <div className={styles.grid} style={{ backgroundImage: GRID_TILE_URL }} />
+        <div
+          className={styles.grid}
+          style={{ ...gridRect(pan, zoom, viewport.w, viewport.h), backgroundImage: GRID_TILE_URL }}
+        />
 
         <div className={styles.title} style={{ left: TITLE_POS.x, top: TITLE_POS.y }}>
           <div className={styles.titleMain}>matt&#39;s thoughtscape</div>

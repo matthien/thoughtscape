@@ -23,7 +23,7 @@
 
 .grid {
   position: absolute;
-  inset: -4000px;
+  /* left/top/width/height come from gridRect() in src/lib/mat.ts. */
   background-repeat: repeat;
   background-size: 200px 200px;
   pointer-events: none;

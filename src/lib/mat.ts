@@ -31,6 +31,29 @@ export const GRID_TILE_URL = (() => {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 })();
 
+// The grid div's bounds, in world px, for the current camera: the part of
+// the world on screen plus GRID_SLACK on every side, snapped outward to
+// GRID_SNAP. The grid follows the camera this way rather than being one
+// fixed box, so it never runs out however far you pan or zoom out.
+// Snapping keeps every line on a world multiple of 200 (GRID_SNAP is a
+// multiple of the tile) and means the box only moves every 2000px of pan,
+// not every frame. The slack also covers the first paint, before the
+// viewport is measured (vw/vh still 0).
+const GRID_SNAP = 2000;
+const GRID_SLACK = 2000;
+export function gridRect(
+  pan: { x: number; y: number },
+  scale: number,
+  vw: number,
+  vh: number
+) {
+  const left = Math.floor((-pan.x / scale - GRID_SLACK) / GRID_SNAP) * GRID_SNAP;
+  const top = Math.floor((-pan.y / scale - GRID_SLACK) / GRID_SNAP) * GRID_SNAP;
+  const right = Math.ceil(((vw - pan.x) / scale + GRID_SLACK) / GRID_SNAP) * GRID_SNAP;
+  const bottom = Math.ceil(((vh - pan.y) / scale + GRID_SLACK) / GRID_SNAP) * GRID_SNAP;
+  return { left, top, width: right - left, height: bottom - top };
+}
+
 // Home view puts the title copy dead-center in the viewport (Matt's
 // explicit call after trying bounding-box centering, which drifted with
 // asymmetric card arrangements).
